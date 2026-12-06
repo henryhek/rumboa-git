@@ -2,7 +2,7 @@
 node_modules/
 
 # Salidas del build (se generan con npm run build)
-dist/
+# dist/ SÍ se sube: es la versión entregada (se abre con doble clic)
 html/
 wordpress/
 .astro/
