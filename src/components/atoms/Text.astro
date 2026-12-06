@@ -1,0 +1,37 @@
+---
+/* Párrafo o texto corto. Usa solo tamaños de la escala (tokens de global.css):
+     size       tamaño         uso
+     "lead"     17→18 px       párrafo destacado y subtítulos de sección
+     "base"     16 px          texto corriente
+     "sm"       16 px / 24     texto de tarjetas y respuestas
+     "caption"  13 px          pie de página
+     "eyebrow"  13 px MAYÚS.   etiqueta sobre un dato (canales de atención)
+   tone:   "body" (gris) | "ink" (azul oscuro) | "muted" (gris claro) | "light" (blanco) | "inherit"
+   weight: "regular" | "medium" | "semibold"
+   Uso:  <Text size="sm">Si hoy prefieres no conducir…</Text>
+         <Text size="lead" tone="light" weight="medium">…</Text> */
+import type { HTMLAttributes } from 'astro/types';
+
+type Size = 'lead' | 'base' | 'sm' | 'caption' | 'eyebrow';
+
+interface Props extends HTMLAttributes<'p'> {
+  as?: 'p' | 'span' | 'div';
+  size?: Size;
+  tone?: 'body' | 'ink' | 'muted' | 'light' | 'inherit';
+  weight?: 'regular' | 'medium' | 'semibold';
+}
+const { as: Tag = 'p', size = 'base', tone = 'body', weight, class: className, ...rest } = Astro.props;
+
+const sizes: Record<Size, string> = {
+  lead: 'text-lead',
+  base: 'text-base',
+  sm: 'text-body-sm',
+  caption: 'text-caption',
+  eyebrow: 'text-caption uppercase tracking-[0.04em]',
+};
+const tones = { body: 'text-body', ink: 'text-ink', muted: 'text-muted', light: 'text-white', inherit: '' };
+const weights = { regular: 'font-normal', medium: 'font-medium', semibold: 'font-semibold' };
+// eyebrow va en medium salvo que se pida otro peso
+const w = weight ?? (size === 'eyebrow' ? 'medium' : undefined);
+---
+<Tag class:list={[sizes[size], tones[tone], w && weights[w], className]} {...rest}><slot /></Tag>

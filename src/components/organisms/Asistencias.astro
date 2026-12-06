@@ -1,0 +1,65 @@
+---
+/* ASISTENCIAS («Una ayuda extra para tu día a día»): servicios Rumboa Plus en un carrusel horizontal,
+   alineado al contenedor a la izquierda y abierto hacia la derecha.
+   Agrega o quita tarjetas en asistencias.items (src/data/seguro-auto.ts).
+   Piezas: Section + SectionHeader + IconButton + ServiceCard */
+import Section from '../atoms/Section.astro';
+import IconButton from '../atoms/IconButton.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+import ServiceCard from '../molecules/ServiceCard.astro';
+import { reveal } from '../../config/animations';
+import { medir, seccion } from '../../config/medicion';
+import type { Photo } from '../../data/seguro-auto';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  items: { title: string; text: string; image: Photo }[];
+  headingId?: string;
+}
+const { title, subtitle, items, headingId = 'asistencias-title' } = Astro.props;
+---
+{/* container={false}: la fila de tarjetas sale a sangre completa por la derecha */}
+<Section labelledby={headingId} container={false} class="@container" data-carousel {...seccion('asistencias')}>
+  <SectionHeader id={headingId} title={title} text={subtitle} lead="base" class="container-page mb-12">
+    <div slot="actions" class="flex gap-2 justify-self-end pb-1 sm:gap-4 sm:pb-1.5" {...reveal('fade', 1)}>
+      <IconButton icon="chevron-left" label="Anterior" data-carousel-prev {...medir('mover_carrusel', { ubicacion: 'asistencias', detalle: 'flecha anterior', id: 'flecha-asistencias-anterior' })} />
+      <IconButton icon="chevron-right" label="Siguiente" data-carousel-next {...medir('mover_carrusel', { ubicacion: 'asistencias', detalle: 'flecha siguiente', id: 'flecha-asistencias-siguiente' })} />
+    </div>
+  </SectionHeader>
+
+  <div
+    class="grid auto-cols-carousel grid-flow-col gap-cards overflow-x-auto overscroll-x-contain anim-base:scroll-smooth px-gutter pb-1 scrollbar-none snap-x snap-mandatory focus-ring"
+    data-carousel-track
+    tabindex="0"
+    aria-label={title}
+  >
+    {items.map((item, i) => <ServiceCard {...item} revealStep={i} />)}
+  </div>
+</Section>
+
+<script>
+  // Las flechas avanzan una tarjeta y se desactivan en los extremos.
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    if (!track || !prev || !next) return;
+
+    const step = () => {
+      const card = track.firstElementChild as HTMLElement | null;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+    const update = () => {
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+    };
+
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+</script>

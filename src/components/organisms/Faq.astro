@@ -1,0 +1,36 @@
+---
+/* Preguntas frecuentes: encabezado a la izquierda, acordeón a la derecha.
+   Agrega o quita preguntas en faq.items (src/data/seguro-auto.ts).
+   Piezas: Section + SectionHeader + FaqItem */
+import Section from '../atoms/Section.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+import FaqItem from '../molecules/FaqItem.astro';
+import { seccion } from '../../config/medicion';
+
+interface Props {
+  title: string;
+  text: string;
+  items: { q: string; a: string }[];
+  headingId?: string;
+}
+const { title, text, items, headingId = 'faq-title' } = Astro.props;
+---
+<Section labelledby={headingId} {...seccion('preguntas')} containerClass="grid items-start gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12 xl:grid-cols-[1fr_602px] xl:gap-16">
+  <SectionHeader id={headingId} title={title} size="md" text={text} />
+  <div data-accordion>
+    {items.map((item, i) => <FaqItem question={item.q} answer={item.a} id={`pregunta-${i + 1}`} revealStep={i * 0.5} />)}
+  </div>
+</Section>
+
+<script>
+  // Solo una pregunta abierta a la vez.
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((acc) => {
+    acc.addEventListener('toggle', (e) => {
+      const opened = e.target as HTMLDetailsElement;
+      if (!opened.open) return;
+      acc.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((d) => {
+        if (d !== opened) d.open = false;
+      });
+    }, true);
+  });
+</script>

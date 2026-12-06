@@ -1,0 +1,29 @@
+---
+/* Portada interna: enlaces a cada variante (solo para revisar en local y en html/).
+   No se exporta a WordPress. */
+import BaseLayout from '../components/templates/BaseLayout.astro';
+import Heading from '../components/atoms/Heading.astro';
+import Text from '../components/atoms/Text.astro';
+import Card from '../components/atoms/Card.astro';
+import Button from '../components/atoms/Button.astro';
+
+const variants = [
+  { href: '/Variant-A/', title: 'Variante A', text: 'Versión original, fiel al Figma.' },
+  { href: '/Variant-B/', title: 'Variante B', text: 'Versión del experimento.' },
+];
+---
+<BaseLayout title="Rumboa · Variantes">
+  <main class="container-page py-section">
+    <Heading size="lg">Seguro de auto · variantes</Heading>
+    <Text class="mt-2">Elige qué versión revisar.</Text>
+    <div class="mt-8 grid gap-cards md:grid-cols-2">
+      {variants.map((v) => (
+        <Card>
+          <Heading size="card">{v.title}</Heading>
+          <Text size="sm" class="mt-2 mb-6 flex-1">{v.text}</Text>
+          <Button href={v.href} size="sm" class="self-start">Abrir {v.title}</Button>
+        </Card>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

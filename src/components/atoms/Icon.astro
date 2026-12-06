@@ -1,0 +1,21 @@
+---
+/* Ícono de Font Awesome (kit cargado en BaseLayout).
+   El tamaño sale de la clase size-N de Tailwind: size-6 = caja de 24 px y glifo de 24 px.
+   Es decorativo (aria-hidden): el texto del botón o de la tarjeta ya dice qué es.
+   Uso:  <Icon name="phone" class="size-6" /> */
+import { icons, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+const { name, class: className = 'size-5' } = Astro.props;
+
+// size-4.5 → 18 px · size-6 → 24 px (1 unidad de Tailwind = 4 px)
+const units = Number(className.match(/(?:^|\s)size-([\d.]+)/)?.[1] ?? 5);
+---
+<span class:list={['inline-flex shrink-0 items-center justify-center leading-none', className]} aria-hidden="true">
+  {/* Font Awesome 7 da a cada ícono un ancho fijo de 1,25 em: más ancho que la caja y lo corría a la derecha.
+      width:auto deja el ancho real del dibujo y la caja (flex) lo centra, aunque sea más ancho (la mano mide 27 px). */}
+  <i class={icons[name]} style={`font-size:${units * 0.25}rem;width:auto`}></i>
+</span>

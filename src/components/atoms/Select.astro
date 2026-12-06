@@ -1,0 +1,21 @@
+---
+/* Lista desplegable con la flecha del sistema (chevron-down).
+   placeholder: primera opción vacía ("Selecciona…"), obliga a elegir si es required.
+   Uso:  <Select id="tipo" name="tipo" options={[{ value: 'CC', label: 'Cédula' }]} required /> */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'select'> {
+  id: string;
+  options: { value: string; label: string }[];
+  placeholder?: string;
+}
+const { options, placeholder = 'Selecciona una opción', class: className, ...rest } = Astro.props;
+---
+<div class="relative">
+  <select class:list={['form-control focus-ring cursor-pointer appearance-none pr-11', className]} {...rest}>
+    <option value="" disabled selected>{placeholder}</option>
+    {options.map((o) => <option value={o.value}>{o.label}</option>)}
+  </select>
+  <Icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-4 size-4.5 -translate-y-1/2 text-ink" />
+</div>

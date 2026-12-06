@@ -1,0 +1,22 @@
+---
+import Button from '../atoms/Button.astro';
+import { medir } from '../../config/medicion';
+import type { Link } from '../../data/seguro-auto';
+
+interface Props {
+  cta: Link;
+}
+const { cta } = Astro.props;
+---
+<header class="border-b border-line bg-white">
+  <div class="container-page flex h-17 items-center justify-between sm:h-19">
+    {/* Logo en texto (sus tamaños son del logotipo, fuera de la escala de texto). Para usar el SVG: <img src="/rumboa/img/logo-rumboa.svg" alt="Rumboa Seguros" class="h-10 w-auto"> */}
+    <a href="/" class="focus-ring inline-flex min-h-11 flex-col justify-center rounded-sm text-ink no-underline">
+      {/* El nombre accesible empieza por el texto visible («rumboa SEGUROS») y suma «, inicio» solo para lectores de pantalla */}
+      <span class="text-[26px] leading-[.95] font-bold tracking-[-0.02em] sm:text-[30px]">rumboa</span>{' '}
+      <span class="mt-0.5 text-[9.5px] font-bold tracking-[0.22em]">SEGUROS</span>
+      <span class="sr-only">, inicio</span>
+    </a>
+    <Button href={cta.href} size="sm" {...medir('clic_cotizar', { ubicacion: 'encabezado', id: 'boton-cotizar-encabezado' })}>{cta.label}</Button>
+  </div>
+</header>

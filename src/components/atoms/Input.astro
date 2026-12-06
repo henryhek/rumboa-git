@@ -1,0 +1,12 @@
+---
+/* Campo de texto. Acepta cualquier atributo de <input> (required, pattern, inputmode…).
+   El id debe coincidir con el "for" de su etiqueta (lo hace FormField).
+   Uso:  <Input id="placa" name="placa" placeholder="ABC123" required /> */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'input'> {
+  id: string;
+}
+const { class: className, type = 'text', ...rest } = Astro.props;
+---
+<input type={type} class:list={['form-control focus-ring', className]} {...rest} />

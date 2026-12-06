@@ -1,0 +1,38 @@
+---
+/* Caja de sección: la base de TODAS las secciones de la página.
+   Pone el fondo, el ritmo vertical (tokens py-section / py-band) y el contenedor centrado.
+     tone:      "light" (fondo blanco) | "navy" (banda azul, texto blanco)
+     space:     "section" (64) | "section-sm" (40) | "band" (64) | "band-sm" (48) | "none"
+                por defecto: light → section, navy → band
+     container: envuelve el contenido en container-page (por defecto sí).
+                false si algo debe salir a sangre completa (carrusel, hero).
+     containerClass: clases extra para el contenedor (p. ej. una grilla)
+     labelledby: id del título de la sección (accesibilidad)
+   Acepta atributos extra, p. ej. data-carousel.
+   Uso:  <Section labelledby="faq-title">…</Section>
+         <Section tone="navy" id="cotizar">…</Section> */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  tone?: 'light' | 'navy';
+  space?: 'section' | 'section-sm' | 'band' | 'band-sm' | 'none';
+  container?: boolean;
+  containerClass?: string;
+  labelledby?: string;
+}
+const {
+  tone = 'light',
+  space = tone === 'navy' ? 'band' : 'section',
+  container = true,
+  containerClass,
+  labelledby,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const tones = { light: 'bg-white', navy: 'bg-navy text-white' };
+const spaces = { section: 'py-section', 'section-sm': 'py-section-sm', band: 'py-band', 'band-sm': 'py-band-sm', none: '' };
+---
+<section class:list={[tones[tone], spaces[space], className]} aria-labelledby={labelledby} {...rest}>
+  {container ? <div class:list={['container-page', containerClass]}><slot /></div> : <slot />}
+</section>

@@ -1,0 +1,38 @@
+---
+/* Título. Una sola pieza para toda la escala, de mayor a menor:
+     size        tamaño (token)       etiqueta por defecto   uso
+     "hero"      34→56 px  extrabold  h1                     título principal de la página
+     "lg"        28→32 px  bold       h2                     título de sección
+     "md"        26→32 px  bold       h2                     título de sección (banda azul / FAQ)
+     "statement" 26→32 px  bold       h2                     frase larga (banda de la app)
+     "card"      24 px     bold       h3                     título de tarjeta
+   La etiqueta (as) es la jerarquía para lectores de pantalla y SEO; size es solo el aspecto.
+   Se pueden separar: <Heading as="h3" size="md">.
+   tone: "dark" (sobre blanco) | "light" (sobre azul)
+   Acepta atributos extra, p. ej. {...reveal()}
+   Uso:  <Heading>Una ayuda extra</Heading>
+         <Heading size="card">Tu regreso seguro</Heading> */
+import type { HTMLAttributes } from 'astro/types';
+
+type Size = 'hero' | 'lg' | 'md' | 'statement' | 'card';
+
+interface Props extends HTMLAttributes<'h2'> {
+  as?: 'h1' | 'h2' | 'h3' | 'h4';
+  size?: Size;
+  tone?: 'dark' | 'light';
+}
+const { size = 'lg', as, tone = 'dark', class: className, ...rest } = Astro.props;
+
+const defaultTag: Record<Size, 'h1' | 'h2' | 'h3'> = { hero: 'h1', lg: 'h2', md: 'h2', statement: 'h2', card: 'h3' };
+const Tag = as ?? defaultTag[size];
+
+const sizes: Record<Size, string> = {
+  hero: 'text-hero font-extrabold',
+  lg: 'text-h2 font-bold',
+  md: 'text-h2-sm font-bold',
+  statement: 'max-w-[590px] text-statement font-bold',
+  card: 'text-h3 font-bold',
+};
+const tones = { dark: 'text-ink', light: 'text-white' };
+---
+<Tag class:list={[sizes[size], tones[tone], className]} {...rest}><slot /></Tag>

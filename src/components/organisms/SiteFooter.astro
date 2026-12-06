@@ -1,0 +1,11 @@
+---
+import Text from '../atoms/Text.astro';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+<footer class="container-page py-4 text-center">
+  <Text size="caption" tone="muted">{text}</Text>
+</footer>

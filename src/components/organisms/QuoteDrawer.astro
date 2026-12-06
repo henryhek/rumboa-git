@@ -1,0 +1,184 @@
+---
+/* Panel de cotización (organismo). Usa la carcasa Drawer (posición, animación, abrir/cerrar).
+   - Se abre con cualquier enlace a #cotizar (botones «Cotizar mi seguro») → formulario.
+     Con un enlace a #planes («Ver planes y precios») abre directo en la lista de planes.
+     Sin JavaScript, esos enlaces siguen bajando a la banda #cotizar.
+   - 3 pasos: 1) formulario (quote.fields) → 2) planes (plans.items) → 3) confirmación del plan elegido.
+     Todo el contenido sale de src/data/seguro-auto.ts.
+   Piezas: Drawer + Heading + Text + Button + FormField + PlanCard */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Icon from '../atoms/Icon.astro';
+import Button from '../atoms/Button.astro';
+import Drawer from './Drawer.astro';
+import FormField from '../molecules/FormField.astro';
+import PlanCard from '../molecules/PlanCard.astro';
+import type { FieldConfig, Plan } from '../../data/seguro-auto';
+
+interface Props {
+  title: string;
+  text: string;
+  submit: string;
+  note: string;
+  fields: FieldConfig[];
+  results: { title: string; text: string; edit: string; browse: { title: string; text: string; edit: string } };
+  done: { title: string; text: string; close: string };
+  plans: { note: string; items: Plan[] };
+}
+const { title, text, submit, note, fields, results, done, plans } = Astro.props;
+---
+<Drawer name="quote" opens="#cotizar,#planes" title={title} text={text}>
+  {/* Formulario: las preguntas se desplazan si no caben; el botón queda siempre visible abajo */}
+  <form class="flex min-h-0 flex-1 flex-col" novalidate data-quote-form data-step="form">
+    <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-6 md:gap-6 md:px-10 md:py-8">
+      {fields.map((field, i) => <FormField {...field} idPrefix="quote" autofocus={i === 0} />)}
+    </div>
+    <footer class="border-t border-line px-6 pt-4 pb-4 md:px-10 md:pt-5 md:pb-6">
+      <Button type="submit" full>{submit}</Button>
+      <Text size="caption" tone="muted" class="mt-2 text-center md:mt-3">{note}</Text>
+    </footer>
+  </form>
+
+  {/* Paso 2: planes. {placa} y {ciudad} se reemplazan con lo que escribió la persona */}
+  <section class="hidden min-h-0 flex-1 flex-col overflow-y-auto px-6 py-6 md:px-10 md:py-8" aria-labelledby="quote-plans-title" data-step="plans">
+    <Heading id="quote-plans-title" as="h3" size="card" tabindex="-1" data-template={results.title} data-browse={results.browse.title} data-step-focus>{results.title}</Heading>
+    <Text size="sm" class="mt-1" data-template={results.text} data-browse={results.browse.text}>{results.text}</Text>
+    <button type="button" class="focus-ring inline-flex min-h-11 items-center self-start rounded-sm text-sm font-medium text-ink underline underline-offset-4 hover:decoration-2" data-quote-edit data-template={results.edit} data-browse={results.browse.edit}>{results.edit}</button>
+    <div class="mt-8 flex flex-col gap-8">
+      {plans.items.map((plan) => <PlanCard {...plan} />)}
+    </div>
+    <Text size="caption" tone="muted" class="mt-6 text-center">{plans.note}</Text>
+  </section>
+
+  {/* Paso 3: confirmación. {plan} se reemplaza con el plan elegido */}
+  <div class="hidden flex-1 flex-col items-start justify-center px-6 md:px-10" data-step="done">
+    <span class="grid size-11 place-items-center rounded-full bg-chip text-icon">
+      <Icon name="check-circle" class="size-6" />
+    </span>
+    <Heading as="h3" size="md" class="mt-5" tabindex="-1" data-template={done.title} data-step-focus>{done.title}</Heading>
+    <Text class="mt-3">{done.text}</Text>
+    <Button variant="outline" class="mt-8 w-auto px-8" data-drawer-close>{done.close}</Button>
+  </div>
+</Drawer>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[data-drawer="quote"]');
+  const form = dialog?.querySelector<HTMLFormElement>('[data-quote-form]');
+
+  if (dialog && form) {
+    type Control = HTMLInputElement | HTMLSelectElement;
+    type Step = 'form' | 'plans' | 'done';
+    const controls = [...form.querySelectorAll<Control>('[data-error]')];
+    const steps = [...dialog.querySelectorAll<HTMLElement>('[data-step]')];
+    let current: Step = 'form';
+
+    // Cambia de paso: muestra uno, oculta los demás y lleva el foco a su título
+    const goTo = (step: Step) => {
+      current = step;
+      steps.forEach((el) => {
+        const on = el.dataset.step === step;
+        el.classList.toggle('hidden', !on);
+        el.classList.toggle('flex', on);
+      });
+      // El texto del encabezado («Con estos 4 datos…») solo tiene sentido en el formulario
+      dialog.querySelectorAll<HTMLElement>('[data-drawer-text]').forEach((el) => el.classList.toggle('hidden', step !== 'form'));
+      const active = steps.find((el) => el.dataset.step === step);
+      active?.scrollTo?.(0, 0);
+      if (step === 'form') controls[0]?.focus();
+      else active?.querySelector<HTMLElement>('[data-step-focus]')?.focus();
+    };
+
+    // Rellena {placa}, {ciudad}, {plan} en los textos que tengan data-template.
+    // browse = true: aún no hay datos → usa los textos generales de data-browse
+    const fill = (values: Record<string, string>, browse = false) => {
+      dialog.querySelectorAll<HTMLElement>('[data-template]').forEach((el) => {
+        const text = browse && el.dataset.browse ? el.dataset.browse : el.dataset.template ?? '';
+        el.textContent = text.replace(/\{(\w+)\}/g, (m, k) => values[k] ?? m);
+      });
+    };
+    const values: Record<string, string> = {};
+
+    // Avisa a la medición (src/scripts/medicion.ts). Nunca enviar documento ni placa.
+    const avisar = (evento: string, detalle = '') => window.dispatchEvent(new CustomEvent('medir', { detail: { evento, detalle, ubicacion: 'formulario' } }));
+
+    // Muestra u oculta el mensaje de error de un campo
+    const setError = (el: Control, show: boolean) => {
+      const msg = document.getElementById(`${el.id}-error`);
+      if (msg) {
+        msg.textContent = show ? el.dataset.error ?? '' : '';
+        msg.classList.toggle('hidden', !show);
+        msg.classList.toggle('flex', show);
+      }
+      el.setAttribute('aria-invalid', String(show));
+    };
+    const validate = (el: Control) => {
+      const ok = el.checkValidity();
+      setError(el, !ok);
+      return ok;
+    };
+
+    const reset = () => {
+      form.reset();
+      controls.forEach((el) => { setError(el, false); el.removeAttribute('aria-invalid'); });
+      goTo('form');
+    };
+
+    // Al abrir (lo hace Drawer): si quedó en la confirmación, empieza de nuevo; si quedó en los
+    // planes, los conserva. Con #planes va directo a la lista (con los datos si ya cotizó).
+    dialog.addEventListener('drawer:open', (e) => {
+      const { hash } = (e as CustomEvent<{ hash: string | null }>).detail;
+      if (current === 'done') reset();
+      if (hash === '#planes') {
+        fill(values, !values.placa);
+        goTo('plans');
+        avisar('ver_planes', values.placa ? 'con sus datos' : 'sin datos (desde «Ver planes y precios»)');
+      }
+    });
+
+    dialog.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      // Volver al formulario sin borrar lo escrito
+      if (target.closest('[data-quote-edit]')) return goTo('form');
+      // Elegir un plan
+      const choose = target.closest<HTMLElement>('[data-plan-choose]');
+      if (choose) {
+        // Demo: aquí iría el paso de pago y el evento de analítica (plan elegido)
+        values.plan = choose.dataset.planChoose ?? '';
+        avisar('plan_elegido', values.plan);
+        fill(values);
+        goTo('done');
+      }
+    });
+
+    // Validación: al salir del campo, y se limpia el error en cuanto se corrige
+    controls.forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value) validate(el); });
+      el.addEventListener(el instanceof HTMLSelectElement ? 'change' : 'input', () => {
+        if (el instanceof HTMLInputElement && el.hasAttribute('data-uppercase')) {
+          const pos = el.selectionStart;
+          el.value = el.value.toUpperCase().replace(/\s/g, '');
+          if (pos !== null) el.setSelectionRange(pos, pos);
+        }
+        if (el.getAttribute('aria-invalid') === 'true') validate(el);
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invalid = controls.filter((el) => !validate(el));
+      if (invalid.length) {
+        avisar('formulario_error', invalid.map((el) => el.name).join(', '));
+        invalid[0].focus();
+        return;
+      }
+      // Demo: aquí iría el envío real (fetch a la API de cotización) y el evento de analítica
+      const data = new FormData(form);
+      values.placa = String(data.get('placa') ?? '');
+      values.ciudad = String(data.get('ciudad') ?? '');
+      fill(values);
+      avisar('formulario_enviado', `ciudad: ${values.ciudad}`);
+      goTo('plans');
+      avisar('ver_planes', 'con sus datos');
+    });
+  }
+</script>

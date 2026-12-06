@@ -1,0 +1,33 @@
+---
+/* Superficie de tarjeta: la base de TODAS las tarjetas del sitio.
+   Pone el fondo, el borde, el radio, el relleno y la animación; el contenido va dentro (slot).
+     variant: "outline" (blanca con borde, sobre fondo blanco) | "solid" (blanca sin borde, sobre azul)
+              | "featured" (borde azul grueso, para destacar una opción)
+     pad:     "sm" (24 arriba/abajo · 16 a los lados, tarjetas con foto) | "md" (24 px, tarjetas de texto)
+     lift:    se eleva al pasar el mouse (por defecto sí)
+     revealStep: orden en la lista, para que aparezcan una tras otra
+     animate:  aparece al hacer scroll (por defecto sí; false dentro de paneles como QuoteDrawer)
+   Es "group": los IconBadge de dentro se rellenan de coral al pasar el mouse por la tarjeta.
+   Uso:  <Card pad="md"><Heading size="card">…</Heading><Text size="sm">…</Text></Card> */
+import type { HTMLAttributes } from 'astro/types';
+import { reveal } from '../../config/animations';
+
+interface Props extends HTMLAttributes<'article'> {
+  variant?: 'outline' | 'solid' | 'featured';
+  pad?: 'sm' | 'md';
+  lift?: boolean;
+  revealStep?: number;
+  animate?: boolean;
+}
+const { variant = 'outline', pad = 'md', lift = true, revealStep = 0, animate = true, class: className, ...rest } = Astro.props;
+
+const variants = { outline: 'border border-line bg-white', solid: 'bg-white', featured: 'border-2 border-ink bg-white' };
+const pads = { sm: 'px-4 py-6', md: 'p-6' };
+---
+<article
+  class:list={['group flex flex-col rounded-card', variants[variant], pads[pad], lift && 'anim-lift', className]}
+  {...(animate ? reveal('fade-up', revealStep) : {})}
+  {...rest}
+>
+  <slot />
+</article>

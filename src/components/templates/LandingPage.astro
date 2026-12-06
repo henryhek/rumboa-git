@@ -1,0 +1,48 @@
+---
+/* Plantilla de la landing «Seguro de auto». Las dos variantes del experimento la usan:
+   cambia solo lo que trae `variant` (hero, banner y orden de secciones; ver src/data/variantes.ts).
+   Fijo en todas: encabezado, migas, hero arriba, preguntas frecuentes, pie y paneles laterales.
+   Uso:  <LandingPage variant={variantB} /> */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../organisms/SiteHeader.astro';
+import Breadcrumb from '../molecules/Breadcrumb.astro';
+import Hero from '../organisms/Hero.astro';
+import Asistencias from '../organisms/Asistencias.astro';
+import SplitBand from '../organisms/SplitBand.astro';
+import Beneficios from '../organisms/Beneficios.astro';
+import AppBand from '../organisms/AppBand.astro';
+import Faq from '../organisms/Faq.astro';
+import SiteFooter from '../organisms/SiteFooter.astro';
+import QuoteDrawer from '../organisms/QuoteDrawer.astro';
+import InfoDrawer from '../organisms/InfoDrawer.astro';
+import * as data from '../../data/seguro-auto';
+import type { Variant } from '../../data/variantes';
+
+interface Props {
+  variant: Variant;
+}
+const { variant } = Astro.props;
+---
+<BaseLayout title={data.page.title} description={data.page.description} variant={variant.id}>
+  <SiteHeader cta={data.header.cta} />
+  <Breadcrumb items={data.breadcrumb} />
+
+  <main>
+    <Hero {...variant.hero} />
+    {variant.order.map((key) => {
+      switch (key) {
+        case 'asistencias': return <Asistencias {...data.asistencias} />;
+        case 'routeBand': return <SplitBand {...variant.routeBand} ubicacion="banner-ruta" aspect="aspect-[632/220]" />;
+        case 'beneficios': return <Beneficios {...data.beneficios} />;
+        case 'appBand': return <AppBand {...data.appBand} contacts={data.contacts} />;
+      }
+    })}
+    <Faq {...data.faq} />
+  </main>
+
+  <SiteFooter text={data.footer.text} />
+  {/* Paneles laterales: se abren con #cotizar / #planes, #app y #portal */}
+  <QuoteDrawer {...data.quote} plans={data.plans} />
+  <InfoDrawer {...data.appInfo} />
+  <InfoDrawer {...data.portalInfo} />
+</BaseLayout>

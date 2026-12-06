@@ -1,0 +1,47 @@
+---
+/* Foto recortada con object-cover dentro de una caja (redondeada por defecto).
+   Las fotos viven en src/assets/img/. Astro las convierte en WebP en varios anchos
+   (480, 800, 1200 px y el original) y el navegador baja solo la que necesita según "sizes".
+   El JPG queda como respaldo para navegadores viejos.
+     image:    { src: '/rumboa/img/archivo.jpg', alt, width, height }  (se busca por nombre de archivo)
+     aspect:   clase de Tailwind para la proporción, p. ej. "aspect-[632/220]"
+     sizes:    qué ancho ocupa la foto en pantalla, p. ej. "(min-width: 1280px) 363px, 86vw"
+     priority: foto del primer pantallazo (carga ya y con prioridad alta)
+   Acepta atributos extra, p. ej. {...reveal('fade-right')} */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Photo } from '../../data/seguro-auto';
+
+interface Props {
+  image: Photo;
+  aspect?: string;
+  sizes?: string;
+  rounded?: boolean;
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+  [attr: string]: unknown;
+}
+const { image, aspect, sizes = '100vw', rounded = true, priority = false, class: className, imgClass, ...rest } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/img/*.{jpg,jpeg,png}', { eager: true });
+const name = image.src.split('/').pop();
+const file = Object.entries(files).find(([path]) => path.endsWith(`/${name}`))?.[1].default;
+if (!file) throw new Error(`No existe la foto src/assets/img/${name}`);
+---
+{/* La foto va en posición absoluta: así su tamaño original nunca estira la caja,
+    que siempre mide lo que dicta "aspect" (o la clase que le pases). */}
+<div class:list={['relative overflow-hidden bg-placeholder', rounded && 'rounded-media', aspect, className]} {...rest}>
+  <Picture
+    src={file}
+    alt={image.alt}
+    formats={['webp']}
+    fallbackFormat="jpg"
+    widths={[480, 800, 1200, file.width].filter((w, i, all) => w <= file.width && all.indexOf(w) === i)}
+    sizes={sizes}
+    quality={75}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    class:list={['absolute inset-0 size-full object-cover', imgClass]}
+  />
+</div>

@@ -1,0 +1,20 @@
+{
+  "name": "rumboa-seguro-auto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-dist.mjs && node scripts/export-html.mjs && node scripts/export-wordpress.mjs && node scripts/package-theme.mjs && node scripts/relative-dist.mjs",
+    "preview": "astro preview",
+    "theme": "node scripts/package-theme.mjs && node scripts/relative-dist.mjs",
+    "wp": "npm run build"
+  },
+  "config": {
+    "wpParentTheme": "twentytwentyfive"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  }
+}

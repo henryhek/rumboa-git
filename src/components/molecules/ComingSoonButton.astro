@@ -1,0 +1,36 @@
+---
+/* Botón deshabilitado de «Próximamente» (tiendas de apps, portal).
+   Usa aria-disabled en vez de disabled: sigue siendo enfocable con el teclado, así el lector
+   de pantalla lo anuncia («Próximamente Google Play», no disponible), pero no hace nada.
+   Átomos: Icon
+   Uso:  <ComingSoonButton icon="store-play" label="Google Play" />
+         <ComingSoonButton icon="log-in" caption="Próximamente" label="Entrar al portal" /> */
+import Icon from '../atoms/Icon.astro';
+import { medir } from '../../config/medicion';
+import type { IconName } from '../atoms/icons';
+
+interface Props {
+  icon: IconName;
+  label: string;
+  /** Línea pequeña encima del texto */
+  caption?: string;
+  /** Dónde está, para la medición (p. ej. "app", "portal") */
+  ubicacion?: string;
+  class?: string;
+}
+const { icon, label, caption = 'Próximamente', ubicacion, class: className } = Astro.props;
+const slug = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+---
+<button
+  type="button"
+  aria-disabled="true"
+  {...medir('clic_proximamente', { ubicacion, detalle: label, id: `boton-proximamente-${slug}` })}
+  class:list={['focus-ring flex min-h-14 w-full cursor-not-allowed items-center gap-2.5 rounded-media bg-ink px-3 py-2 text-left sm:gap-3 sm:px-4 text-white opacity-55', className]}
+>
+  <Icon name={icon} class="size-6 shrink-0" />
+  <span class="flex flex-col leading-tight">
+    {/* El nombre que lee el lector de pantalla es el mismo texto visible: «Próximamente Google Play» */}
+    <span class="text-caption whitespace-nowrap">{caption}</span>{' '}
+    <span class="text-base font-semibold">{label}</span>
+  </span>
+</button>

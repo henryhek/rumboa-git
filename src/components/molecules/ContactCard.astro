@@ -1,0 +1,81 @@
+---
+/* Tarjeta de canal de atención: ícono, etiqueta, dato, texto y botón (sobre fondo azul).
+   El botón según cta:
+     href "https://…"   → abre en una pestaña nueva (WhatsApp)
+     href "#portal"…    → enlace normal (los paneles lo interceptan)
+     action: 'call'     → botón con animación «Llamando…» (demo, no llama a nadie)
+   Átomos: Card + IconBadge + Text + Button + Icon */
+import Card from '../atoms/Card.astro';
+import IconBadge from '../atoms/IconBadge.astro';
+import Text from '../atoms/Text.astro';
+import Button from '../atoms/Button.astro';
+import Icon from '../atoms/Icon.astro';
+import type { IconName } from '../atoms/icons';
+import { medir } from '../../config/medicion';
+import type { Link } from '../../data/seguro-auto';
+
+interface Props {
+  /** Nombre corto del canal para la medición: whatsapp, portal, linea */
+  canal: string;
+  icon: IconName;
+  label: string;
+  value: string;
+  text: string;
+  cta: Link;
+  revealStep?: number;
+}
+const { canal, icon, label, value, text, cta, revealStep } = Astro.props;
+const marca = medir('clic_canal', { ubicacion: 'canales', detalle: canal, id: `boton-canal-${canal}` });
+const external = /^https?:\/\//.test(cta.href);
+---
+<Card variant="solid" revealStep={revealStep}>
+  <IconBadge name={icon} />
+  <Text size="eyebrow" tone="ink" class="mt-5">{label}</Text>
+  <Text size="lead" tone="ink" weight="semibold" class="mt-2">{value}</Text>
+  {/* flex-1: empuja el botón abajo para que quede alineado en las 3 tarjetas */}
+  <Text size="sm" tone="ink" class="mt-1 mb-5 flex-1">{text}</Text>
+
+  {cta.action === 'call' ? (
+    <Button variant="outline" full data-call-demo {...marca}>
+      <span data-call-idle>{cta.label}</span>
+      <span class="hidden items-center gap-2" data-call-active aria-hidden="true">
+        <Icon name="phone" class="call-ring size-4.5" />
+        <span>Llamando<span class="call-dots"><span>.</span><span>.</span><span>.</span></span></span>
+      </span>
+    </Button>
+  ) : external ? (
+    <Button href={cta.href} variant="outline" full target="_blank" rel="noopener noreferrer" {...marca}>
+      {cta.label}<span class="sr-only"> (se abre en una pestaña nueva)</span>
+    </Button>
+  ) : (
+    <Button href={cta.href} variant="outline" full {...marca}>{cta.label}</Button>
+  )}
+</Card>
+
+<script>
+  // «Llamar ahora» (demo): el botón se rellena y muestra «Llamando…» unos segundos.
+  // Un aviso oculto lo anuncia al lector de pantalla.
+  const CALL_MS = 2800;
+  const live = Object.assign(document.createElement('p'), { className: 'sr-only' });
+  live.setAttribute('aria-live', 'polite');
+  document.body.append(live);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-call-demo]').forEach((btn) => {
+    const idle = btn.querySelector<HTMLElement>('[data-call-idle]');
+    const active = btn.querySelector<HTMLElement>('[data-call-active]');
+    if (!idle || !active) return;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('is-active')) return;
+      btn.classList.add('is-active', 'text-white');
+      idle.classList.add('hidden');
+      active.classList.replace('hidden', 'flex');
+      live.textContent = 'Llamando a la línea de ayuda de demostración…';
+      setTimeout(() => {
+        btn.classList.remove('is-active', 'text-white');
+        idle.classList.remove('hidden');
+        active.classList.replace('flex', 'hidden');
+        live.textContent = 'Fin de la demostración: la línea es ficticia.';
+      }, CALL_MS);
+    });
+  });
+</script>

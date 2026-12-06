@@ -1,0 +1,36 @@
+---
+/* Botón redondo solo con ícono (flechas del carrusel, cerrar panel).
+   label es obligatorio: es lo que lee el lector de pantalla.
+   variant: "coral" (acción principal) | "chip" (secundario, p. ej. cerrar)
+   Mide 44 px (tamaño táctil mínimo recomendado).
+   Uso:  <IconButton icon="chevron-right" label="Siguiente" data-carousel-next />
+         <IconButton icon="x" label="Cerrar" variant="chip" /> */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props extends HTMLAttributes<'button'> {
+  icon: IconName;
+  label: string;
+  variant?: 'coral' | 'chip';
+}
+const { icon, label, variant = 'coral', class: className, ...rest } = Astro.props;
+
+const variants = {
+  coral: 'bg-coral text-navy [--fill:var(--color-coral-dark)]',
+  chip: 'bg-chip text-ink [--fill:var(--color-coral)]',
+};
+---
+<button
+  type="button"
+  aria-label={label}
+  class:list={[
+    'fill-corner focus-ring grid size-11 shrink-0 cursor-pointer place-items-center rounded-full',
+    variants[variant],
+    'disabled:cursor-default disabled:bg-chip disabled:text-disabled',
+    className,
+  ]}
+  {...rest}
+>
+  <Icon name={icon} />
+</button>
