@@ -1,90 +1,62 @@
 @import "tailwindcss";
 
-/* Fuente Bolívar: la misma del Figma, servida desde el servidor de Seguros Bolívar
-   (igual que en digital.experienciasbolivar.segurosbolivar.com). 4 pesos: 400, 600, 700 y 800.
-   Si no carga, se ve Fira Sans / la fuente del sistema. */
+/* Inicio Fuentes */
 @font-face { font-family: "Bolivar"; src: url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-Regular.woff2") format("woff2"), url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bolivar"; src: url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-SemiBold.woff2") format("woff2"), url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-SemiBold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bolivar"; src: url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-Bold.woff2") format("woff2"), url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-Bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bolivar"; src: url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-ExtraBold.woff2") format("woff2"), url("https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-ExtraBold.woff") format("woff"); font-weight: 800; font-style: normal; font-display: swap; }
+/* Fin Fuentes */
 
-/* ==========================================================================
-   Tokens de diseño (Figma "Prueba Web Designer")
-   Cada token genera clases de Tailwind:
-     --color-navy  →  bg-navy, text-navy, border-navy…
-     --text-h2     →  text-h2
-     --radius-card →  rounded-card
-   Cambia un valor aquí y se actualiza en todo el sitio.
-   ========================================================================== */
+/* Inicio Tokens */
 @theme {
   --font-sans: "Bolivar", "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Colores */
-  --color-navy: #142640;         /* fondos oscuros · Figma surface/brand */
-  --color-ink: #33445c;          /* títulos sobre blanco · Figma text/body */
-  --color-body: #33445c;         /* párrafos · Figma text/body (mismo color que los títulos) */
-  --color-muted: #5d6880;        /* textos pequeños */
-  --color-coral: #f19178;        /* botones (medido en el Figma) */
+  --color-navy: #142640;
+  --color-ink: #33445c;
+  --color-body: #33445c;
+  --color-muted: #5d6880;
+  --color-coral: #f19178;
 
-  /* Versiones oscuras para el relleno al pasar el mouse: el MISMO tono, 12 % más oscuro.
-     88 % mantiene el texto navy sobre coral-dark en contraste AA (≥ 4,5:1). */
   --color-coral-dark: color-mix(in oklab, var(--color-coral) 88%, black);
   --color-ink-dark: color-mix(in oklab, var(--color-ink) 88%, black);
-  --color-line: #e2e6ed;         /* bordes y separadores */
-  --color-chip: #edf2fa;         /* fondo de íconos y flechas · Figma surface/icon */
-  --color-icon: #365c91;         /* íconos de tarjetas · Figma icon/default */
+  --color-line: #e2e6ed;
+  --color-chip: #edf2fa;
+  --color-icon: #365c91;
   --color-disabled: #8a94a8;
-  --color-placeholder: #3a4560;  /* fondo mientras carga una foto */
-  --color-error: #b42318;        /* mensajes de error de formulario (6,6:1 sobre blanco) */
+  --color-placeholder: #3a4560;
+  --color-error: #b42318;
 
-  /* Tipografía · escala única. Los títulos son fluidos (clamp): crecen con la pantalla
-     y llegan a su tamaño Figma en 1360 px (ancho del frame). Ya no hacen falta saltos lg:/xl:.
-     Clase              móvil → escritorio   uso */
-  --text-hero: clamp(2.125rem, 1.3rem + 2.6vw, 3.5rem);     --text-hero--line-height: 1.143; /* 34 → 56 / 64  h1 · Figma (H1) Hero */
-  --text-h2: clamp(1.75rem, 1.4rem + 0.75vw, 2rem);         --text-h2--line-height: 1.25;    /* 28 → 32 / 40  título de sección · Figma (H3) */
-  --text-h2-sm: clamp(1.625rem, 1.3rem + 0.9vw, 2rem);      --text-h2-sm--line-height: 1.25; /* 26 → 32 / 40  título de sección en móvil más compacto */
-  --text-statement: clamp(1.625rem, 1.1rem + 1.1vw, 2rem);  --text-statement--line-height: 1.25; /* 26 → 32 / 40  frase larga */
-  --text-h3: 24px;          --text-h3--line-height: 1.333;   /* 24 / 32  título de tarjeta · Figma (H4) */
-  --text-lead: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);   --text-lead--line-height: 1.556; /* 17 → 18 / 28  párrafo destacado y subtítulos · Figma Md / lg */
-  /* text-base (16 px) es el de Tailwind: preguntas y texto corriente */
-  --text-body-sm: 16px;     --text-body-sm--line-height: 1.5; /* 16 / 24  texto de tarjetas y respuestas · Figma Sm */
-  --text-caption: 13px;     --text-caption--line-height: 1.5; /* etiquetas y pie */
-  --text-button: 18px;      --text-button--line-height: 1;    /* botón grande · Figma Acciones lg */
+  --text-hero: clamp(2.125rem, 1.3rem + 2.6vw, 3.5rem);     --text-hero--line-height: 1.143;
+  --text-h2: clamp(1.75rem, 1.4rem + 0.75vw, 2rem);         --text-h2--line-height: 1.25;
+  --text-h2-sm: clamp(1.625rem, 1.3rem + 0.9vw, 2rem);      --text-h2-sm--line-height: 1.25;
+  --text-statement: clamp(1.625rem, 1.1rem + 1.1vw, 2rem);  --text-statement--line-height: 1.25;
+  --text-h3: 24px;          --text-h3--line-height: 1.333;
+  --text-lead: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);   --text-lead--line-height: 1.556;
+  --text-body-sm: 16px;     --text-body-sm--line-height: 1.5;
+  --text-caption: 13px;     --text-caption--line-height: 1.5;
+  --text-button: 18px;      --text-button--line-height: 1;
 
-  /* Espacios · escala de 4 px de Tailwind (mt-4 = 16 px, mt-6 = 24 px…) + estos tokens
-     de ritmo, que cambian solos según la pantalla (ver :root más abajo):
-       py-section → separación vertical de toda sección blanca
-       py-band    → separación vertical de las bandas azules
-       gap-cards   → espacio entre tarjetas de cualquier grilla o carrusel */
   --spacing-section: var(--section-y);
-  --spacing-section-sm: 40px;    /* sección corta (beneficios) · Figma Padding/xl */
+  --spacing-section-sm: 40px;
   --spacing-band: var(--band-y);
-  --spacing-band-sm: 48px;       /* banda con tarjetas debajo (app) · Figma Padding/2xl */
+  --spacing-band-sm: 48px;
   --spacing-cards: var(--grid-gap);
 
-  /* Radios */
-  --radius-card: 8px;            /* Figma Superficies/Contenedor */
+  --radius-card: 8px;
   --radius-media: 8px;
 
-  /* Ancho del contenido */
-  --container-page: 1216px;      /* 1360 del frame − 72 × 2 de margen */
-  --container-drawer: 480px;     /* ancho del panel lateral (max-w-drawer) */
+  --container-page: 1216px;
+  --container-drawer: 480px;
 }
+/* Fin Tokens */
 
-/* Ritmo responsive. Un solo lugar para cada medida:
-   Valores de escritorio = Figma (frame de 1360 px).
-                  móvil   tablet (768)   ancho (1280)
-   --page-pad     24      48             72     margen lateral
-   --section-y    56      64             64     secciones blancas (Padding/3xl)
-   --band-y       56      64             64     bandas azules
-   --grid-gap     16      16             16     entre tarjetas */
+/* Inicio Espaciados */
 :root { --page-pad: 24px; --section-y: 56px; --band-y: 56px; --grid-gap: 16px; }
 @media (min-width: 48rem) { :root { --page-pad: 48px; --section-y: 64px; --band-y: 64px; } }
 @media (min-width: 80rem) { :root { --page-pad: 72px; } }
+/* Fin Espaciados */
 
-/* --- Utilidades propias --------------------------------------------------- */
-
-/* Contenedor centrado: 1280 px de contenido + margen lateral */
+/* Inicio Utilidades */
 @utility container-page {
   width: 100%;
   max-width: calc(var(--container-page) + var(--page-pad) * 2);
@@ -92,9 +64,6 @@
   padding-inline: var(--page-pad);
 }
 
-/* Margen izquierdo alineado con el contenedor, para bloques a sangre completa.
-   Mide el ancho del ANCESTRO con clase "@container" (100cqw), no el de la columna:
-   así queda alineado aunque el bloque ocupe solo media pantalla (hero). */
 @utility pl-gutter {
   padding-left: max(var(--page-pad), calc((100cqw - var(--container-page)) / 2));
 }
@@ -103,8 +72,6 @@
   scroll-padding-inline: max(var(--page-pad), calc((100% - var(--container-page)) / 2));
 }
 
-/* Carrusel: 3 tarjetas visibles en escritorio, la 4.ª asoma por la derecha.
-   Mide la sección ("@container"), no 100vw: así la barra de scroll de Windows no lo descuadra. */
 @utility auto-cols-carousel {
   grid-auto-columns: 86%;
   @variant md { grid-auto-columns: 46%; }
@@ -113,11 +80,6 @@
   }
 }
 
-/* Relleno de color que crece desde la esquina inferior izquierda al pasar el mouse.
-   Uso:  class="fill-corner [--fill:var(--color-ink)]"
-   Se activa al pasar el mouse o con el foco del teclado. Con la clase extra "fill-on-group"
-   también se activa al pasar sobre el padre con clase "group" (íconos de tarjetas).
-   El color se elige con la variable --fill. */
 @property --fill-size {
   syntax: '<percentage>';
   inherits: false;
@@ -126,15 +88,12 @@
 @utility fill-corner {
   background-image: radial-gradient(var(--fill-size) var(--fill-size) at 0% 100%, var(--fill, currentColor) 99%, transparent 100%);
   background-repeat: no-repeat;
-  &:focus-visible { --fill-size: 142%; } /* 142% ≈ √2: llega justo a la esquina opuesta */
-  /* Solo con mouse: en el celular el "hover" se queda pegado después de tocar */
+  &:focus-visible { --fill-size: 142%; }
   @media (hover: hover) { &:hover, &.fill-on-group:where(.group:hover *) { --fill-size: 142%; } }
-  &.is-active { --fill-size: 142%; }   /* relleno fijo mientras dura una acción (p. ej. «Llamando…») */
+  &.is-active { --fill-size: 142%; }
   &:disabled { --fill-size: 0%; }
 }
 
-/* Anillo de foco único para todo lo que se puede enfocar con el teclado.
-   Doble anillo (azul + halo blanco): se ve igual sobre fondo blanco y sobre azul. */
 @utility focus-ring {
   &:focus-visible {
     outline: 2px solid var(--color-ink);
@@ -143,11 +102,9 @@
   }
 }
 
-/* Campo de formulario (Input y Select comparten este aspecto).
-   16 px de texto: evita que el iPhone haga zoom al enfocar. */
 @utility form-control {
   width: 100%;
-  min-height: 3rem;                       /* 48 px */
+  min-height: 3rem;
   padding-inline: 1rem;
   border: 1.5px solid var(--color-line);
   border-radius: var(--radius-media);
@@ -167,21 +124,12 @@
 @layer base {
   body { @apply bg-white font-sans text-base text-body antialiased; }
 }
+/* Fin Utilidades */
 
-/* ==========================================================================
-   ANIMACIONES
-   Se encienden y apagan desde src/config/animations.ts, que escribe en <html>:
-     data-anim="reveal hover accordion"   (vacío = todo apagado)
-   ========================================================================== */
-
-/* Variantes de Tailwind que solo actúan si la animación está encendida:
-     anim-hover:hover:-translate-y-1   → se eleva al pasar el mouse, solo si "hover" está activo
-     anim-base:transition              → transición, solo si hay alguna animación activa */
+/* Inicio Animaciones */
 @custom-variant anim-hover (&:where([data-anim~="hover"] *));
 @custom-variant anim-base (&:where([data-anim]:not([data-anim=""]) *));
 
-/* Aparecer al hacer scroll. Solo se ocultan si hay JavaScript (clase .js),
-   así el contenido nunca queda invisible si el script falla. */
 :root.js[data-anim~="reveal"] [data-reveal] {
   opacity: 0;
   transform: var(--reveal-from, none);
@@ -199,8 +147,6 @@
 [data-reveal="fade-left"]  { --reveal-from: translateX(calc(var(--anim-distance) * -1)); }
 [data-reveal="fade-right"] { --reveal-from: translateX(var(--anim-distance)); }
 
-/* Transiciones al pasar el mouse (solo si "hover" está activo).
-   Todas usan la misma duración y curva para que se sientan como un solo sistema. */
 :root[data-anim~="hover"] .fill-corner {
   transition:
     --fill-size var(--anim-fill) var(--anim-fill-ease),
@@ -226,8 +172,6 @@
   transition: color var(--anim-hover) var(--anim-ease), transform var(--anim-hover) var(--anim-ease);
 }
 
-/* FAQ: abrir y cerrar suave, con el texto apareciendo poco a poco
-   (navegadores modernos; en los demás abre al instante) */
 :root[data-anim~="accordion"] { interpolate-size: allow-keywords; }
 :root[data-anim~="accordion"] details::details-content {
   block-size: 0;
@@ -245,11 +189,8 @@
     --fill-size var(--anim-fill) var(--anim-fill-ease);
 }
 
-/* Paneles laterales (Drawer): con un panel abierto la página de fondo no se desplaza */
 html:has(.drawer[open]) { overflow: hidden; }
 
-/* Paneles laterales (Drawer): entran desde la derecha y sale igual; el fondo se oscurece suave.
-   Los campos, los planes y las listas ([data-stagger-item]) aparecen uno tras otro. (Navegadores modernos; en los demás abre al instante) */
 :root[data-anim~="drawer"] .drawer {
   transform: translateX(100%);
   transition:
@@ -277,8 +218,9 @@ html:has(.drawer[open]) { overflow: hidden; }
   :root[data-anim~="drawer"] .drawer[open]::backdrop { opacity: 0; }
   :root[data-anim~="drawer"] .drawer[open] :is([data-field], [data-plan], [data-stagger-item]) { opacity: 0; transform: translateX(24px); }
 }
+/* Fin Animaciones */
 
-/* «Llamando…» (botón Llamar ahora): el teléfono vibra y los puntos aparecen uno a uno */
+/* Inicio Llamada demo */
 @keyframes call-ring {
   0%, 50%, 100% { transform: rotate(0); }
   10%, 30% { transform: rotate(-14deg); }
@@ -289,9 +231,11 @@ html:has(.drawer[open]) { overflow: hidden; }
 .call-dots > span { animation: call-dot 1.2s infinite; }
 .call-dots > span:nth-child(2) { animation-delay: 0.2s; }
 .call-dots > span:nth-child(3) { animation-delay: 0.4s; }
+/* Fin Llamada demo */
 
-/* Accesibilidad: quien pide "reducir movimiento" en su sistema no ve animaciones */
+/* Inicio Reducir movimiento */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
+/* Fin Reducir movimiento */

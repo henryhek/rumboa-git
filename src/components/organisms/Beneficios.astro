@@ -1,7 +1,4 @@
 ---
-/* BENEFICIOS («Más tranquilidad en cada kilómetro»): encabezado + grilla de tarjetas con ícono.
-   Agrega o quita tarjetas en beneficios.items (src/data/seguro-auto.ts).
-   Piezas: Section + SectionHeader + FeatureCard */
 import Section from '../atoms/Section.astro';
 import SectionHeader from '../molecules/SectionHeader.astro';
 import FeatureCard from '../molecules/FeatureCard.astro';
@@ -11,14 +8,15 @@ import type { IconName } from '../atoms/icons';
 interface Props {
   title: string;
   items: { icon: IconName; title: string; text: string }[];
-  /** id del título (cámbialo si la sección se repite en la página) */
   headingId?: string;
 }
 const { title, items, headingId = 'beneficios-title' } = Astro.props;
 ---
+{/* Inicio Beneficios · organismo */}
 <Section labelledby={headingId} space="section-sm" {...seccion('beneficios')}>
   <SectionHeader id={headingId} title={title} size="md" class="mb-10" />
   <div class="grid gap-cards md:grid-cols-3">
     {items.map((item, i) => <FeatureCard {...item} revealStep={i} />)}
   </div>
 </Section>
+{/* Fin Beneficios */}

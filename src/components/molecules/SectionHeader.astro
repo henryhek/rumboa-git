@@ -1,15 +1,4 @@
 ---
-/* Encabezado de sección: título + texto opcional + acciones opcionales a la derecha.
-   Las reglas de estilo salen solas, para que todas las secciones se vean iguales:
-     - lead="lg"   → texto 17→18 px, a 16 px del título
-       lead="base" → texto 17→18 px pegado al título (subtítulo, como en el Figma)
-     - sobre blanco: texto lead en azul oscuro, texto base en gris
-       sobre azul (tone="light"): texto blanco en peso medium
-   Props: id (del título, para aria-labelledby), title, size (de Heading), tone, text, lead
-   Slots: (por defecto) → debajo del texto, p. ej. un botón
-          actions       → a la derecha del título (30 % del ancho), p. ej. flechas del carrusel
-   Uso:  <SectionHeader id="faq-title" title="Tus dudas" size="md" text="…" />
-         <SectionHeader id="x" title="…" text="…" lead="base"><IconButton slot="actions" … /></SectionHeader> */
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
 import { reveal } from '../../config/animations';
@@ -18,7 +7,6 @@ interface Props {
   id: string;
   title: string;
   size?: 'lg' | 'md' | 'statement';
-  /** "dark" = título oscuro sobre blanco · "light" = título blanco sobre azul */
   tone?: 'dark' | 'light';
   text?: string;
   lead?: 'lg' | 'base';
@@ -30,8 +18,7 @@ const onNavy = tone === 'light';
 const textTone = onNavy ? 'light' : lead === 'lg' ? 'ink' : 'body';
 const hasActions = Astro.slots.has('actions');
 ---
-{/* Con acciones: texto 70 % y acciones 30 % (alineadas abajo a la derecha), en todas las pantallas.
-    La columna de acciones nunca baja de lo que miden sus botones. */}
+{/* Inicio SectionHeader · molécula */}
 <div class:list={[hasActions && 'grid grid-cols-[minmax(0,7fr)_minmax(min-content,3fr)] items-end gap-4 sm:gap-6', className]}>
   <div class="flex flex-col items-start" {...reveal('fade-up')}>
     <Heading id={id} size={size} tone={tone}>{title}</Heading>
@@ -47,3 +34,4 @@ const hasActions = Astro.slots.has('actions');
   </div>
   {hasActions && <slot name="actions" />}
 </div>
+{/* Fin SectionHeader */}

@@ -1,6 +1,4 @@
 ---
-/* Portada interna: enlaces a cada variante (solo para revisar en local y en html/).
-   No se exporta a WordPress. */
 import BaseLayout from '../components/templates/BaseLayout.astro';
 import Heading from '../components/atoms/Heading.astro';
 import Text from '../components/atoms/Text.astro';
@@ -12,6 +10,7 @@ const variants = [
   { href: '/Variant-B/', title: 'Variante B', text: 'Versión del experimento.' },
 ];
 ---
+{/* Inicio Página Portada */}
 <BaseLayout title="Rumboa · Variantes">
   <main class="container-page py-section">
     <Heading size="lg">Seguro de auto · variantes</Heading>
@@ -27,3 +26,4 @@ const variants = [
     </div>
   </main>
 </BaseLayout>
+{/* Fin Página Portada */}

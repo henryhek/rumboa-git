@@ -1,24 +1,18 @@
 ---
-/* Pregunta frecuente desplegable (molécula).
-   Usa <details>, así abre con el teclado (Enter / Espacio) y funciona aun sin JavaScript.
-   La apertura suave se controla con "accordion" en src/config/animations.ts
-   Uso:  <FaqItem question="¿…?" answer="…" />
-         <FaqItem question="¿…?"><p>Respuesta con <Link href="#" variant="inline">enlace</Link></p></FaqItem> */
 import IconBadge from '../atoms/IconBadge.astro';
 import { reveal } from '../../config/animations';
 import { medir } from '../../config/medicion';
 
 interface Props {
   question: string;
-  /** Respuesta en texto. Si necesitas enlaces o listas, pásala como contenido (slot). */
   answer?: string;
-  /** id para la medición (p. ej. "pregunta-1") */
   id?: string;
   open?: boolean;
   revealStep?: number;
 }
 const { question, answer, id, open = false, revealStep = 0 } = Astro.props;
 ---
+{/* Inicio FaqItem · molécula */}
 <details class="group border-b border-line last:border-b-0" open={open} {...reveal('fade-up', revealStep)} {...medir('abrir_pregunta', { ubicacion: 'preguntas', detalle: question, id })}>
   <summary class="focus-ring flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2.5 pr-0.5 pl-4 text-base text-ink [&::-webkit-details-marker]:hidden">
     {question}
@@ -28,3 +22,4 @@ const { question, answer, id, open = false, revealStep = 0 } = Astro.props;
     <slot>{answer && <p>{answer}</p>}</slot>
   </div>
 </details>
+{/* Fin FaqItem */}

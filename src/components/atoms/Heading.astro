@@ -1,17 +1,4 @@
 ---
-/* Título. Una sola pieza para toda la escala, de mayor a menor:
-     size        tamaño (token)       etiqueta por defecto   uso
-     "hero"      34→56 px  extrabold  h1                     título principal de la página
-     "lg"        28→32 px  bold       h2                     título de sección
-     "md"        26→32 px  bold       h2                     título de sección (banda azul / FAQ)
-     "statement" 26→32 px  bold       h2                     frase larga (banda de la app)
-     "card"      24 px     bold       h3                     título de tarjeta
-   La etiqueta (as) es la jerarquía para lectores de pantalla y SEO; size es solo el aspecto.
-   Se pueden separar: <Heading as="h3" size="md">.
-   tone: "dark" (sobre blanco) | "light" (sobre azul)
-   Acepta atributos extra, p. ej. {...reveal()}
-   Uso:  <Heading>Una ayuda extra</Heading>
-         <Heading size="card">Tu regreso seguro</Heading> */
 import type { HTMLAttributes } from 'astro/types';
 
 type Size = 'hero' | 'lg' | 'md' | 'statement' | 'card';
@@ -35,4 +22,6 @@ const sizes: Record<Size, string> = {
 };
 const tones = { dark: 'text-ink', light: 'text-white' };
 ---
+{/* Inicio Heading · átomo */}
 <Tag class:list={[sizes[size], tones[tone], className]} {...rest}><slot /></Tag>
+{/* Fin Heading */}

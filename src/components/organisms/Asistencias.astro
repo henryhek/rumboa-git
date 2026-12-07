@@ -1,8 +1,4 @@
 ---
-/* ASISTENCIAS («Una ayuda extra para tu día a día»): servicios Rumboa Plus en un carrusel horizontal,
-   alineado al contenedor a la izquierda y abierto hacia la derecha.
-   Agrega o quita tarjetas en asistencias.items (src/data/seguro-auto.ts).
-   Piezas: Section + SectionHeader + IconButton + ServiceCard */
 import Section from '../atoms/Section.astro';
 import IconButton from '../atoms/IconButton.astro';
 import SectionHeader from '../molecules/SectionHeader.astro';
@@ -19,7 +15,7 @@ interface Props {
 }
 const { title, subtitle, items, headingId = 'asistencias-title' } = Astro.props;
 ---
-{/* container={false}: la fila de tarjetas sale a sangre completa por la derecha */}
+{/* Inicio Asistencias · organismo */}
 <Section labelledby={headingId} container={false} class="@container" data-carousel {...seccion('asistencias')}>
   <SectionHeader id={headingId} title={title} text={subtitle} lead="base" class="container-page mb-12">
     <div slot="actions" class="flex gap-2 justify-self-end pb-1 sm:gap-4 sm:pb-1.5" {...reveal('fade', 1)}>
@@ -39,7 +35,6 @@ const { title, subtitle, items, headingId = 'asistencias-title' } = Astro.props;
 </Section>
 
 <script>
-  // Las flechas avanzan una tarjeta y se desactivan en los extremos.
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-carousel-track]');
     const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
@@ -63,3 +58,4 @@ const { title, subtitle, items, headingId = 'asistencias-title' } = Astro.props;
     update();
   });
 </script>
+{/* Fin Asistencias */}

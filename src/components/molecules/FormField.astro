@@ -1,10 +1,4 @@
 ---
-/* Campo completo de formulario: etiqueta + control + ayuda + error.
-   La etiqueta y los mensajes quedan enlazados (for / aria-describedby) para lectores de pantalla.
-   El mensaje de error lo muestra QuoteDrawer al validar (atributo data-error).
-     type: "text" | "select"
-   Uso:  <FormField name="placa" label="Placa del auto" placeholder="ABC123" required
-                    error="Escribe una placa válida, por ejemplo ABC123." /> */
 import Input from '../atoms/Input.astro';
 import Select from '../atoms/Select.astro';
 import Text from '../atoms/Text.astro';
@@ -19,6 +13,7 @@ const errorId = `${id}-error`;
 const describedby = [hintId, errorId].filter(Boolean).join(' ');
 const common = { id, name, required, autofocus, 'aria-describedby': describedby, 'data-error': error };
 ---
+{/* Inicio FormField · molécula */}
 <div class="flex flex-col gap-2" data-field>
   <label for={id} class="text-sm font-medium text-ink">
     {label}{!required && <span class="font-normal text-muted"> (opcional)</span>}
@@ -27,6 +22,6 @@ const common = { id, name, required, autofocus, 'aria-describedby': describedby,
     ? <Select {...common} options={options} placeholder={placeholder} />
     : <Input {...common} placeholder={placeholder} autocomplete={autocomplete} inputmode={inputmode} pattern={pattern} minlength={minlength} maxlength={maxlength} class={uppercase ? 'uppercase placeholder:normal-case' : undefined} data-uppercase={uppercase ? '' : undefined} />}
   {hint && <Text as="p" size="caption" tone="muted" id={hintId}>{hint}</Text>}
-  {/* Vacío hasta que el campo falle la validación; role=alert lo anuncia al aparecer */}
   <p id={errorId} class="hidden items-center gap-1.5 text-caption font-medium text-error" role="alert"></p>
 </div>
+{/* Fin FormField */}

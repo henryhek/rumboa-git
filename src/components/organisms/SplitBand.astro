@@ -1,8 +1,4 @@
 ---
-/* Banda azul con encabezado + botón a la izquierda y foto a la derecha.
-   Se usa en "Tu próxima ruta" y en el bloque de la app (AppBand).
-   Lo que pongas dentro del componente (slot) aparece debajo, a todo el ancho.
-   Piezas: Section + SectionHeader + Button + Media */
 import Section from '../atoms/Section.astro';
 import Button from '../atoms/Button.astro';
 import Media from '../atoms/Media.astro';
@@ -12,20 +8,15 @@ import { medir, seccion, eventoDeEnlace } from '../../config/medicion';
 import type { Link, Photo } from '../../data/seguro-auto';
 
 interface Props {
-  /** id de la sección, para enlazar con #id (p. ej. "cotizar") */
   id?: string;
   title: string;
   titleSize?: 'lg' | 'md' | 'statement';
   text?: string;
   cta: Link;
   image: Photo;
-  /** Proporción de la foto, como clase de Tailwind. Ej.: "aspect-[632/220]" */
   aspect: string;
-  /** Nombre para la medición: marca la sección y el botón (p. ej. "banner-ruta") */
   ubicacion: string;
-  /** id del título. Por defecto sale del id o del título, así dos bandas nunca repiten id */
   headingId?: string;
-  /** Espacio arriba/abajo: "band" (64) o "band-sm" (48, banda de la app) */
   space?: 'band' | 'band-sm';
 }
 const { id, title, titleSize = 'lg', text, cta, image, aspect, ubicacion, space = 'band' } = Astro.props;
@@ -33,13 +24,14 @@ const evento = eventoDeEnlace(cta.href);
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const headingId = Astro.props.headingId ?? `${id ?? slug(title)}-title`;
 ---
+{/* Inicio SplitBand · organismo */}
 <Section tone="navy" space={space} id={id} labelledby={headingId} {...seccion(ubicacion)}>
   <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[1fr_632px] xl:gap-16">
     <SectionHeader id={headingId} title={title} size={titleSize} tone="light" text={text}>
       <Button href={cta.href} class="mt-8" {...(evento ? medir(evento, { ubicacion, id: `boton-${ubicacion}` }) : {})}>{cta.label}</Button>
     </SectionHeader>
-    {/* Móvil y tablet: la foto va arriba del texto (solo visual; en el HTML el título sigue primero) */}
     <Media image={image} aspect={aspect} class="max-lg:order-first" sizes="(min-width: 1280px) 632px, (min-width: 1024px) 50vw, 100vw" {...reveal('fade-right', 1)} />
   </div>
   <slot />
 </Section>
+{/* Fin SplitBand */}

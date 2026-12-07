@@ -14,13 +14,13 @@ interface Props {
 }
 const { title, text, cta, image } = Astro.props;
 ---
+{/* Inicio Hero · organismo */}
 <section class="@container grid bg-navy lg:min-h-[368px] lg:grid-cols-[55.3fr_44.7fr]" {...seccion('hero')}>
   <div class="flex flex-col items-start justify-center px-(--page-pad) py-band lg:py-10 lg:pr-16 lg:pl-gutter">
-    {/* Sin animación de entrada: el hero es lo primero que se ve y la foto es el LCP */}
     <Heading size="hero" tone="light" class="max-w-[640px]">{title}</Heading>
     <Text size="lead" tone="light" class="my-6 max-w-[640px]">{text}</Text>
     <Button href={cta.href} {...medir('clic_cotizar', { ubicacion: 'hero', id: 'boton-cotizar-hero' })}>{cta.label}</Button>
   </div>
-  {/* Móvil y tablet: la foto va arriba del texto (solo visual; en el HTML el título sigue primero) */}
   <Media image={image} rounded={false} priority sizes="(min-width: 1024px) 45vw, 100vw" class="min-h-[260px] max-lg:order-first lg:min-h-0" />
 </section>
+{/* Fin Hero */}

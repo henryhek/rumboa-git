@@ -1,12 +1,4 @@
 ---
-/* Enlace de texto: la pieza más básica del sitio.
-   variant: "muted"  (gris, se oscurece al pasar el mouse · migas de pan)
-            "inline" (subrayado, dentro de un párrafo)
-            "plain"  (hereda color, sin subrayado · logo, tarjetas)
-   disabled: muestra el texto sin enlace (páginas que aún no existen)
-   current:  página actual (sin enlace, con aria-current)
-   Uso:  <Link href="/personas/">Personas</Link>
-         <Link href="#" variant="inline">condiciones</Link> */
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'a'> {
@@ -23,8 +15,10 @@ const variants = {
   plain: 'text-inherit no-underline',
 };
 ---
+{/* Inicio Link · átomo */}
 {current
   ? <span aria-current="page" class={className}><slot /></span>
   : disabled
     ? <span class:list={['cursor-default text-muted', className]}><slot /></span>
     : <a href={href} class:list={['anim-color focus-ring rounded-sm', variants[variant], className]} {...rest}><slot /></a>}
+{/* Fin Link */}

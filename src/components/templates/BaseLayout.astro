@@ -5,28 +5,22 @@ import { animAttr, animVars } from '../../config/animations';
 interface Props {
   title: string;
   description?: string;
-  /** Variante del experimento: se escribe en <html data-variant> para la medición */
   variant?: string;
 }
 const { title, description, variant } = Astro.props;
 ---
 <!DOCTYPE html>
+{/* Inicio BaseLayout · plantilla */}
 <html lang="es" data-anim={animAttr} data-variant={variant} style={animVars}>
   <head>
     <meta charset="utf-8" />
-    {/* interactive-widget: en Android, al abrir el teclado la página se achica y el panel de cotizar
-        (alto 100dvh) deja el botón «Ver planes» visible encima del teclado */}
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {/* Marca que hay JavaScript antes de pintar, para que las animaciones de entrada no parpadeen */}
     <script is:inline>document.documentElement.classList.add('js');</script>
-    {/* Fuente Bolívar (ver global.css): se abre la conexión antes y se precargan los dos pesos
-        del primer pantallazo: párrafos (400) y título del hero (800) */}
     <link rel="preconnect" href="https://www.segurosbolivar.com" crossorigin />
     <link rel="preload" href="https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="https://www.segurosbolivar.com/comunicaciones/000-assets/webfont/bolivar/?f=Bolivar-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
-    {/* Íconos: kit de Font Awesome 7 (el mismo de digital.experienciasbolivar.segurosbolivar.com) */}
     <link rel="preconnect" href="https://ka-p.fontawesome.com" crossorigin />
     <script is:inline src="https://kit.fontawesome.com/30b50e5828.js" crossorigin="anonymous"></script>
     <link rel="icon" href="/rumboa/img/favicon.svg" type="image/svg+xml" />
@@ -34,13 +28,9 @@ const { title, description, variant } = Astro.props;
   <body class="overflow-x-clip">
     <slot />
 
-    {/* Medición (script independiente): eventos en consola y en dataLayer. Ver src/scripts/medicion.ts */}
     <script>import '../../scripts/medicion';</script>
 
     <script>
-      // Aparecer al hacer scroll: añade .is-revealed cuando el elemento entra en pantalla.
-      // Al terminar, quita data-reveal para que el elemento recupere sus transiciones
-      // normales (p. ej. elevarse al pasar el mouse) sin retrasos.
       const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const ms = (v: string) => parseFloat(v) || 0;
@@ -75,3 +65,4 @@ const { title, description, variant } = Astro.props;
     </script>
   </body>
 </html>
+{/* Fin BaseLayout */}

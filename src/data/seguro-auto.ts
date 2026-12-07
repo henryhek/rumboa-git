@@ -1,20 +1,12 @@
-/* ==========================================================================
-   Contenido de la página "Seguro de auto".
-   Para duplicar una tarjeta, pregunta, etc., copia un objeto de la lista
-   correspondiente y cambia sus textos: el componente lo pinta solo.
-   ========================================================================== */
+// Textos de la landing
 import type { IconName } from '../components/atoms/icons';
 
 const img = (file: string) => `/rumboa/img/${file}`;
-/** Enlace a un chat de WhatsApp con un mensaje ya escrito. number: con código de país, sin + ni espacios */
 const whatsapp = (number: string, message: string) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
-/** disabled: se muestra el texto, pero sin enlace (para páginas que aún no existen) */
-/** action: 'call' → en vez de enlace, botón con la animación «Llamando…» (demo) */
 export type Link = { label: string; href: string; disabled?: boolean; action?: 'call' };
 export type Photo = { src: string; alt: string; width: number; height: number };
 
-/** Pregunta del formulario de cotización (la pinta FormField) */
 export interface FieldConfig {
   name: string;
   label: string;
@@ -22,7 +14,6 @@ export interface FieldConfig {
   options?: { value: string; label: string }[];
   placeholder?: string;
   hint?: string;
-  /** Mensaje si el campo está vacío o no cumple el formato */
   error: string;
   required?: boolean;
   autocomplete?: string;
@@ -30,10 +21,8 @@ export interface FieldConfig {
   pattern?: string;
   minlength?: number;
   maxlength?: number;
-  /** Pasa el texto a MAYÚSCULAS mientras se escribe (placas) */
   uppercase?: boolean;
 }
-
 
 export const page = {
   title: 'Seguro de auto | Rumboa Seguros',
@@ -46,8 +35,8 @@ export const header = {
 
 export const breadcrumb: Link[] = [
   { label: 'Inicio', href: '/' },
-  { label: 'Personas', href: '/personas/', disabled: true }, // quita disabled cuando exista la página
-  { label: 'Seguro de auto', href: '' }, // el último es la página actual
+  { label: 'Personas', href: '/personas/', disabled: true },
+  { label: 'Seguro de auto', href: '' },
 ];
 
 export const hero = {
@@ -57,7 +46,6 @@ export const hero = {
   image: { src: img('01-hero-familia-cargando-maletero.jpg'), alt: 'Familia cargando el maletero del auto antes de un viaje', width: 1400, height: 1050 } satisfies Photo,
 };
 
-/** Asistencias («Una ayuda extra…»): carrusel de servicios Rumboa Plus */
 export const asistencias = {
   title: 'Una ayuda extra para tu día a día',
   subtitle: 'Servicios incluidos en nuestro plan Rumboa Plus.',
@@ -93,7 +81,6 @@ export const routeBand = {
   image: { src: img('06-ruta-pareja-en-carretera-de-montana.jpg'), alt: 'Pareja sonriendo mientras viaja en auto por una carretera de montaña', width: 1400, height: 781 } satisfies Photo,
 };
 
-/** Beneficios («Más tranquilidad…»): 3 tarjetas con ícono */
 export const beneficios = {
   title: 'Más tranquilidad en cada kilómetro',
   items: [
@@ -110,18 +97,14 @@ export const appBand = {
 };
 
 export const contacts = [
-  // WhatsApp: la tarjeta muestra un número ficticio; el enlace abre el chat real (pestaña nueva) con un mensaje de prueba
   { canal: 'whatsapp', icon: 'whatsapp', label: 'WhatsApp · Demo', value: '+00 000 000 0000', text: 'Resuelve tus dudas por chat. Número ficticio para esta demostración.', cta: { label: 'Abrir chat', href: whatsapp('573183775027', 'Hola, Rumboa. Este es un mensaje de prueba desde la landing de seguro de auto.') } },
-  // Portal: abre el panel de información (portalInfo)
   { canal: 'portal', icon: 'hand-heart', label: 'Portal Rumboa', value: 'Tu espacio personal', text: 'Consulta tu plan y solicita asistencia desde un solo lugar.', cta: { label: 'Entrar al portal', href: '#portal' } },
-  // Línea de ayuda: animación «Llamando…» (no llama a nadie)
   { canal: 'linea', icon: 'phone', label: 'Línea de ayuda · Demo', value: '000 000 0000', text: 'Te acompañamos por teléfono. Línea ficticia, sin servicio real.', cta: { label: 'Llamar ahora', href: '#', action: 'call' } },
 ] satisfies { canal: string; icon: IconName; label: string; value: string; text: string; cta: Link }[];
 
 export const faq = {
   title: 'Tus dudas, sin rodeos',
   text: 'Conoce lo esencial antes de elegir tu seguro. Queremos que decidas con tranquilidad.',
-  // Respuestas oficiales (textos de la landing)
   items: [
     { q: '¿Qué incluye el seguro de auto Rumboa?', a: 'Cubre daños a tu auto, responsabilidad civil y, con el plan Rumboa Plus, servicios adicionales como conductor elegido y envíos dentro de tu ciudad.' },
     { q: '¿Cómo puedo cotizar mi seguro?', a: 'Haz clic en «Cotizar mi seguro», ingresa la placa de tu auto y en pocos minutos verás los planes disponibles.' },
@@ -132,10 +115,6 @@ export const faq = {
   ],
 };
 
-/* Formulario de cotización (panel lateral). Se abre con cualquier botón que lleve a #cotizar.
-   Para agregar o quitar una pregunta, copia o borra un objeto de fields.
-   Placa y ciudad salen de las preguntas frecuentes («ingresa la placa de tu auto»,
-   «la ciudad donde circulas»); modelo y año se deducen de la placa. */
 export const quote = {
   title: 'Cotiza tu seguro',
   text: 'Con estos 4 datos, en pocos minutos verás los planes disponibles para tu auto.',
@@ -168,19 +147,16 @@ export const quote = {
       error: 'Elige la ciudad donde circulas.',
     },
   ] satisfies FieldConfig[],
-  /* Paso 2: planes para el auto ingresado. {placa} y {ciudad} se llenan con lo que escribió la persona. */
   results: {
     title: 'Planes para tu auto {placa}',
     text: 'Precios mensuales de ejemplo para circular en {ciudad}.',
     edit: 'Cambiar mis datos',
-    /* Si se abre con «Ver planes y precios» (#planes) antes de llenar el formulario */
     browse: {
       title: 'Nuestros planes',
       text: 'Precios mensuales de ejemplo. Cotiza con tus datos para ver el precio de tu auto.',
       edit: 'Cotizar con mis datos',
     },
   },
-  /* Paso 3: confirmación al elegir un plan. {plan} se llena con el nombre del plan. */
   done: {
     title: '¡Elegiste el {plan}!',
     text: 'En la versión real, aquí seguirías con el pago y recibirías tu póliza por correo. Esto es una demostración: no enviamos tus datos.',
@@ -188,10 +164,6 @@ export const quote = {
   },
 };
 
-/* Planes ficticios. Van de menor a mayor: cada uno incluye todo lo del anterior.
-   Los precios son de ejemplo (pesos colombianos al mes) y coinciden con el «desde $49.900» de la variante B.
-   Rumboa Plus (servicios del carrusel) va parcial en Diamante y completo en Super Platino Pro Max.
-   featured: plan destacado (borde y botón principal). */
 export type Plan = {
   id: string;
   name: string;
@@ -199,7 +171,6 @@ export type Plan = {
   price: number;
   badge?: string;
   featured?: boolean;
-  /** Lo que incluye. El primero de los planes 2 y 3 resume «todo lo del plan anterior». */
   features: string[];
   cta: string;
 };
@@ -254,7 +225,6 @@ export const plans = {
   ] satisfies Plan[],
 };
 
-/* Paneles de información ficticia (InfoDrawer). Se abren con los enlaces a #app y #portal. */
 export const appInfo = {
   name: 'app',
   opens: '#app',

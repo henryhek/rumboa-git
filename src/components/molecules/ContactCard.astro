@@ -1,10 +1,4 @@
 ---
-/* Tarjeta de canal de atención: ícono, etiqueta, dato, texto y botón (sobre fondo azul).
-   El botón según cta:
-     href "https://…"   → abre en una pestaña nueva (WhatsApp)
-     href "#portal"…    → enlace normal (los paneles lo interceptan)
-     action: 'call'     → botón con animación «Llamando…» (demo, no llama a nadie)
-   Átomos: Card + IconBadge + Text + Button + Icon */
 import Card from '../atoms/Card.astro';
 import IconBadge from '../atoms/IconBadge.astro';
 import Text from '../atoms/Text.astro';
@@ -15,7 +9,6 @@ import { medir } from '../../config/medicion';
 import type { Link } from '../../data/seguro-auto';
 
 interface Props {
-  /** Nombre corto del canal para la medición: whatsapp, portal, linea */
   canal: string;
   icon: IconName;
   label: string;
@@ -28,11 +21,11 @@ const { canal, icon, label, value, text, cta, revealStep } = Astro.props;
 const marca = medir('clic_canal', { ubicacion: 'canales', detalle: canal, id: `boton-canal-${canal}` });
 const external = /^https?:\/\//.test(cta.href);
 ---
+{/* Inicio ContactCard · molécula */}
 <Card variant="solid" revealStep={revealStep}>
   <IconBadge name={icon} />
   <Text size="eyebrow" tone="ink" class="mt-5">{label}</Text>
   <Text size="lead" tone="ink" weight="semibold" class="mt-2">{value}</Text>
-  {/* flex-1: empuja el botón abajo para que quede alineado en las 3 tarjetas */}
   <Text size="sm" tone="ink" class="mt-1 mb-5 flex-1">{text}</Text>
 
   {cta.action === 'call' ? (
@@ -53,8 +46,6 @@ const external = /^https?:\/\//.test(cta.href);
 </Card>
 
 <script>
-  // «Llamar ahora» (demo): el botón se rellena y muestra «Llamando…» unos segundos.
-  // Un aviso oculto lo anuncia al lector de pantalla.
   const CALL_MS = 2800;
   const live = Object.assign(document.createElement('p'), { className: 'sr-only' });
   live.setAttribute('aria-live', 'polite');
@@ -79,3 +70,4 @@ const external = /^https?:\/\//.test(cta.href);
     });
   });
 </script>
+{/* Fin ContactCard */}

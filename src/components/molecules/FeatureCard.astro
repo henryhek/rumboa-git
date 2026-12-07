@@ -1,6 +1,4 @@
 ---
-/* Tarjeta con ícono cuadrado, título y texto (beneficios).
-   Átomos: Card + IconBadge + Heading + Text */
 import Card from '../atoms/Card.astro';
 import IconBadge from '../atoms/IconBadge.astro';
 import Heading from '../atoms/Heading.astro';
@@ -15,8 +13,10 @@ interface Props {
 }
 const { icon, title, text, revealStep } = Astro.props;
 ---
+{/* Inicio FeatureCard · molécula */}
 <Card revealStep={revealStep}>
   <IconBadge name={icon} shape="square" />
   <Heading size="card" class="mt-4">{title}</Heading>
   <Text size="sm" class="mt-3">{text}</Text>
 </Card>
+{/* Fin FeatureCard */}

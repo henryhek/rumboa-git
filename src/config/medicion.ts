@@ -1,28 +1,13 @@
-/* ==========================================================================
-   MEDICIÓN — catálogo de eventos y marcas
-   Todo lo que se mide en la landing está en esta lista, con su explicación.
-   El script que escucha y registra está en src/scripts/medicion.ts.
+// Medición: configuración
 
-   Cómo se marca un elemento (igual que reveal()):
-     <Button {...medir('clic_cotizar', { ubicacion: 'hero', id: 'boton-cotizar-hero' })}>
-   Eso escribe en el HTML:
-     id="boton-cotizar-hero" data-medir="clic_cotizar" data-medir-ubicacion="hero"
-
-   Nunca se registran datos personales: ni documento ni placa.
-   ========================================================================== */
 
 export const ajustes = {
-  /** Muestra cada evento en la consola del navegador (F12 → Consola) */
   mostrarEnConsola: true,
-  /** Envía cada evento a window.dataLayer (lo lee Google Tag Manager si se instala) */
   enviarADataLayer: true,
-  /** Porcentajes de la página leídos que se registran */
   profundidadScroll: [25, 50, 75, 90],
-  /** Parte de una sección que debe verse para contar como vista */
   seccionVisible: 0.5,
 };
 
-/** Catálogo: nombre del evento → qué significa. El script lo muestra en consola. */
 export const eventos = {
   pagina_vista: 'Se abrió la página',
   tiempo_de_carga: 'Cuánto tardó la página en cargar (control)',
@@ -49,7 +34,6 @@ export const eventos = {
 
 export type Evento = keyof typeof eventos;
 
-/** Atributos para marcar un elemento. id es opcional pero recomendado (único en la página). */
 export function medir(evento: Evento, opciones: { ubicacion?: string; detalle?: string; id?: string } = {}): Record<string, string> {
   const attrs: Record<string, string> = { 'data-medir': evento };
   if (opciones.id) attrs.id = opciones.id;
@@ -58,7 +42,6 @@ export function medir(evento: Evento, opciones: { ubicacion?: string; detalle?: 
   return attrs;
 }
 
-/** Evento según a dónde lleva un botón (para no repetir la lógica en cada componente) */
 export function eventoDeEnlace(href: string): Evento | undefined {
   if (href === '#cotizar') return 'clic_cotizar';
   if (href === '#planes') return 'clic_ver_planes';
@@ -66,5 +49,4 @@ export function eventoDeEnlace(href: string): Evento | undefined {
   return undefined;
 }
 
-/** Marca de una sección, para el evento ver_seccion */
 export const seccion = (nombre: string) => ({ 'data-medir-seccion': nombre });

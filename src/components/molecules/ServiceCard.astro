@@ -1,6 +1,4 @@
 ---
-/* Tarjeta con foto, título y texto (carrusel de servicios).
-   Átomos: Card + Media + Heading + Text */
 import Card from '../atoms/Card.astro';
 import Media from '../atoms/Media.astro';
 import Heading from '../atoms/Heading.astro';
@@ -15,9 +13,10 @@ interface Props {
 }
 const { title, text, image, revealStep } = Astro.props;
 ---
+{/* Inicio ServiceCard · molécula */}
 <Card pad="sm" revealStep={revealStep} class="snap-start">
-  {/* Caja fija 363×296 (proporción del Figma): todas las fotos se recortan igual, sea cual sea su tamaño original */}
   <Media image={image} aspect="aspect-[363/296]" sizes="(min-width: 1280px) 363px, (min-width: 768px) 44vw, 80vw" />
   <Heading size="card" class="mt-4">{title}</Heading>
   <Text size="sm" class="mt-2">{text}</Text>
 </Card>
+{/* Fin ServiceCard */}

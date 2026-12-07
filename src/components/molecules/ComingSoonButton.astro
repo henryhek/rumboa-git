@@ -1,10 +1,4 @@
 ---
-/* Botón deshabilitado de «Próximamente» (tiendas de apps, portal).
-   Usa aria-disabled en vez de disabled: sigue siendo enfocable con el teclado, así el lector
-   de pantalla lo anuncia («Próximamente Google Play», no disponible), pero no hace nada.
-   Átomos: Icon
-   Uso:  <ComingSoonButton icon="store-play" label="Google Play" />
-         <ComingSoonButton icon="log-in" caption="Próximamente" label="Entrar al portal" /> */
 import Icon from '../atoms/Icon.astro';
 import { medir } from '../../config/medicion';
 import type { IconName } from '../atoms/icons';
@@ -12,15 +6,14 @@ import type { IconName } from '../atoms/icons';
 interface Props {
   icon: IconName;
   label: string;
-  /** Línea pequeña encima del texto */
   caption?: string;
-  /** Dónde está, para la medición (p. ej. "app", "portal") */
   ubicacion?: string;
   class?: string;
 }
 const { icon, label, caption = 'Próximamente', ubicacion, class: className } = Astro.props;
 const slug = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
 ---
+{/* Inicio ComingSoonButton · molécula */}
 <button
   type="button"
   aria-disabled="true"
@@ -29,8 +22,8 @@ const slug = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 >
   <Icon name={icon} class="size-6 shrink-0" />
   <span class="flex flex-col leading-tight">
-    {/* El nombre que lee el lector de pantalla es el mismo texto visible: «Próximamente Google Play» */}
     <span class="text-caption whitespace-nowrap">{caption}</span>{' '}
     <span class="text-base font-semibold">{label}</span>
   </span>
 </button>
+{/* Fin ComingSoonButton */}

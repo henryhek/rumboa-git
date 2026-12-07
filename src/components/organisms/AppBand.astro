@@ -1,6 +1,4 @@
 ---
-/* Banda azul de la app + tarjetas de canales de atención debajo.
-   Reutiliza SplitBand y le pasa la grilla de ContactCard como contenido. */
 import SplitBand from './SplitBand.astro';
 import ContactCard from '../molecules/ContactCard.astro';
 import type { IconName } from '../atoms/icons';
@@ -14,8 +12,10 @@ interface Props {
 }
 const { contacts, ...band } = Astro.props;
 ---
+{/* Inicio AppBand · organismo */}
 <SplitBand {...band} ubicacion="banda-app" headingId="app-title" titleSize="statement" aspect="aspect-[633/286]" space="band-sm">
   <div class="mt-10 grid gap-cards md:grid-cols-3 lg:mt-12">
     {contacts.map((item, i) => <ContactCard {...item} revealStep={i} />)}
   </div>
 </SplitBand>
+{/* Fin AppBand */}

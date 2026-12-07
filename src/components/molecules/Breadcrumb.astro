@@ -7,6 +7,7 @@ interface Props {
 }
 const { items } = Astro.props;
 ---
+{/* Inicio Breadcrumb · molécula */}
 <nav aria-label="Migas de pan" class="bg-white">
   <ol class="container-page flex min-h-11 flex-wrap items-center text-sm text-ink">
     {items.map((item, i) => {
@@ -14,10 +15,10 @@ const { items } = Astro.props;
       return (
         <li class="flex items-center">
           {i > 0 && <span class="mx-1.5" aria-hidden="true">/</span>}
-          {/* min-h-11 = 44 px de zona táctil sin cambiar el alto de la barra */}
           <Link href={item.href} current={last} disabled={item.disabled} class="inline-flex min-h-11 items-center">{item.label}</Link>
         </li>
       );
     })}
   </ol>
 </nav>
+{/* Fin Breadcrumb */}

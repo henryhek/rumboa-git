@@ -1,8 +1,4 @@
 ---
-/* Plantilla de la landing «Seguro de auto». Las dos variantes del experimento la usan:
-   cambia solo lo que trae `variant` (hero, banner y orden de secciones; ver src/data/variantes.ts).
-   Fijo en todas: encabezado, migas, hero arriba, preguntas frecuentes, pie y paneles laterales.
-   Uso:  <LandingPage variant={variantB} /> */
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../organisms/SiteHeader.astro';
 import Breadcrumb from '../molecules/Breadcrumb.astro';
@@ -23,6 +19,7 @@ interface Props {
 }
 const { variant } = Astro.props;
 ---
+{/* Inicio LandingPage · plantilla */}
 <BaseLayout title={data.page.title} description={data.page.description} variant={variant.id}>
   <SiteHeader cta={data.header.cta} />
   <Breadcrumb items={data.breadcrumb} />
@@ -41,8 +38,8 @@ const { variant } = Astro.props;
   </main>
 
   <SiteFooter text={data.footer.text} />
-  {/* Paneles laterales: se abren con #cotizar / #planes, #app y #portal */}
   <QuoteDrawer {...data.quote} plans={data.plans} />
   <InfoDrawer {...data.appInfo} />
   <InfoDrawer {...data.portalInfo} />
 </BaseLayout>
+{/* Fin LandingPage */}

@@ -1,8 +1,4 @@
 ---
-/* Tarjeta de plan: nombre, frase, precio mensual, lo que incluye y botón para elegirlo.
-   featured: plan destacado → borde azul, etiqueta (badge) y botón principal (coral).
-   Átomos: Card + Heading + Text + Icon + Button
-   Uso:  <PlanCard {...plan} /> */
 import Card from '../atoms/Card.astro';
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
@@ -13,9 +9,9 @@ import type { Plan } from '../../data/seguro-auto';
 type Props = Plan & { class?: string };
 const { id, name, tagline, price, badge, featured, features, cta, class: className } = Astro.props;
 
-// 49900 → "$49.900" (formato colombiano)
 const money = `$${price.toLocaleString('es-CO')}`;
 ---
+{/* Inicio PlanCard · molécula */}
 <Card
   lift={false}
   animate={false}
@@ -46,3 +42,4 @@ const money = `$${price.toLocaleString('es-CO')}`;
 
   <Button variant={featured ? 'primary' : 'outline'} size="sm" full data-plan-choose={name} id={`boton-elegir-${id}`}>{cta}</Button>
 </Card>
+{/* Fin PlanCard */}

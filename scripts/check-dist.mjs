@@ -1,8 +1,4 @@
-/* Revisa dist/ justo después de compilar. Si encuentra algo que no debe ir en la versión
-   web pura, detiene el build y dice qué archivo y qué palabra:
-     - restos de WordPress (PHP, wp-content, el dominio de Hostinger, el tema hijo)
-     - comentarios HTML (<!-- -->)
-   WordPress se genera DESPUÉS, en wordpress/, a partir de dist/ limpio. */
+// Revisión de dist
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';

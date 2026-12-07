@@ -1,11 +1,4 @@
 ---
-/* Panel de cotización (organismo). Usa la carcasa Drawer (posición, animación, abrir/cerrar).
-   - Se abre con cualquier enlace a #cotizar (botones «Cotizar mi seguro») → formulario.
-     Con un enlace a #planes («Ver planes y precios») abre directo en la lista de planes.
-     Sin JavaScript, esos enlaces siguen bajando a la banda #cotizar.
-   - 3 pasos: 1) formulario (quote.fields) → 2) planes (plans.items) → 3) confirmación del plan elegido.
-     Todo el contenido sale de src/data/seguro-auto.ts.
-   Piezas: Drawer + Heading + Text + Button + FormField + PlanCard */
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
 import Icon from '../atoms/Icon.astro';
@@ -27,8 +20,8 @@ interface Props {
 }
 const { title, text, submit, note, fields, results, done, plans } = Astro.props;
 ---
+{/* Inicio QuoteDrawer · organismo */}
 <Drawer name="quote" opens="#cotizar,#planes" title={title} text={text}>
-  {/* Formulario: las preguntas se desplazan si no caben; el botón queda siempre visible abajo */}
   <form class="flex min-h-0 flex-1 flex-col" novalidate data-quote-form data-step="form">
     <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-6 md:gap-6 md:px-10 md:py-8">
       {fields.map((field, i) => <FormField {...field} idPrefix="quote" autofocus={i === 0} />)}
@@ -39,7 +32,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
     </footer>
   </form>
 
-  {/* Paso 2: planes. {placa} y {ciudad} se reemplazan con lo que escribió la persona */}
   <section class="hidden min-h-0 flex-1 flex-col overflow-y-auto px-6 py-6 md:px-10 md:py-8" aria-labelledby="quote-plans-title" data-step="plans">
     <Heading id="quote-plans-title" as="h3" size="card" tabindex="-1" data-template={results.title} data-browse={results.browse.title} data-step-focus>{results.title}</Heading>
     <Text size="sm" class="mt-1" data-template={results.text} data-browse={results.browse.text}>{results.text}</Text>
@@ -50,7 +42,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
     <Text size="caption" tone="muted" class="mt-6 text-center">{plans.note}</Text>
   </section>
 
-  {/* Paso 3: confirmación. {plan} se reemplaza con el plan elegido */}
   <div class="hidden flex-1 flex-col items-start justify-center px-6 md:px-10" data-step="done">
     <span class="grid size-11 place-items-center rounded-full bg-chip text-icon">
       <Icon name="check-circle" class="size-6" />
@@ -72,7 +63,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
     const steps = [...dialog.querySelectorAll<HTMLElement>('[data-step]')];
     let current: Step = 'form';
 
-    // Cambia de paso: muestra uno, oculta los demás y lleva el foco a su título
     const goTo = (step: Step) => {
       current = step;
       steps.forEach((el) => {
@@ -80,7 +70,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
         el.classList.toggle('hidden', !on);
         el.classList.toggle('flex', on);
       });
-      // El texto del encabezado («Con estos 4 datos…») solo tiene sentido en el formulario
       dialog.querySelectorAll<HTMLElement>('[data-drawer-text]').forEach((el) => el.classList.toggle('hidden', step !== 'form'));
       const active = steps.find((el) => el.dataset.step === step);
       active?.scrollTo?.(0, 0);
@@ -88,8 +77,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
       else active?.querySelector<HTMLElement>('[data-step-focus]')?.focus();
     };
 
-    // Rellena {placa}, {ciudad}, {plan} en los textos que tengan data-template.
-    // browse = true: aún no hay datos → usa los textos generales de data-browse
     const fill = (values: Record<string, string>, browse = false) => {
       dialog.querySelectorAll<HTMLElement>('[data-template]').forEach((el) => {
         const text = browse && el.dataset.browse ? el.dataset.browse : el.dataset.template ?? '';
@@ -98,10 +85,8 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
     };
     const values: Record<string, string> = {};
 
-    // Avisa a la medición (src/scripts/medicion.ts). Nunca enviar documento ni placa.
     const avisar = (evento: string, detalle = '') => window.dispatchEvent(new CustomEvent('medir', { detail: { evento, detalle, ubicacion: 'formulario' } }));
 
-    // Muestra u oculta el mensaje de error de un campo
     const setError = (el: Control, show: boolean) => {
       const msg = document.getElementById(`${el.id}-error`);
       if (msg) {
@@ -123,8 +108,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
       goTo('form');
     };
 
-    // Al abrir (lo hace Drawer): si quedó en la confirmación, empieza de nuevo; si quedó en los
-    // planes, los conserva. Con #planes va directo a la lista (con los datos si ya cotizó).
     dialog.addEventListener('drawer:open', (e) => {
       const { hash } = (e as CustomEvent<{ hash: string | null }>).detail;
       if (current === 'done') reset();
@@ -137,12 +120,9 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
 
     dialog.addEventListener('click', (e) => {
       const target = e.target as Element;
-      // Volver al formulario sin borrar lo escrito
       if (target.closest('[data-quote-edit]')) return goTo('form');
-      // Elegir un plan
       const choose = target.closest<HTMLElement>('[data-plan-choose]');
       if (choose) {
-        // Demo: aquí iría el paso de pago y el evento de analítica (plan elegido)
         values.plan = choose.dataset.planChoose ?? '';
         avisar('plan_elegido', values.plan);
         fill(values);
@@ -150,7 +130,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
       }
     });
 
-    // Validación: al salir del campo, y se limpia el error en cuanto se corrige
     controls.forEach((el) => {
       el.addEventListener('blur', () => { if (el.value) validate(el); });
       el.addEventListener(el instanceof HTMLSelectElement ? 'change' : 'input', () => {
@@ -171,7 +150,6 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
         invalid[0].focus();
         return;
       }
-      // Demo: aquí iría el envío real (fetch a la API de cotización) y el evento de analítica
       const data = new FormData(form);
       values.placa = String(data.get('placa') ?? '');
       values.ciudad = String(data.get('ciudad') ?? '');
@@ -182,3 +160,4 @@ const { title, text, submit, note, fields, results, done, plans } = Astro.props;
     });
   }
 </script>
+{/* Fin QuoteDrawer */}

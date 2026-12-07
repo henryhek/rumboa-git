@@ -1,23 +1,6 @@
-/* ==========================================================================
-   MEDICIÓN — script independiente
-   Escucha lo que pasa en la página y registra cada evento con su contexto:
-     variante (A/B) · fuente (redes, buscadores, correo, directo) · dispositivo · visitante
-   Lo muestra en la consola (F12 → Consola) y lo deja en window.dataLayer para
-   Google Tag Manager. Si se quita este script, la página sigue funcionando igual.
+// Medición: eventos
 
-   De dónde salen los eventos:
-     1. Clics en elementos marcados con data-medir (ver src/config/medicion.ts)
-     2. Preguntas frecuentes (<details data-medir="abrir_pregunta">) al abrirse
-     3. Avisos de los componentes: window.dispatchEvent(new CustomEvent('medir', { detail: { evento, detalle } }))
-        (el formulario los usa para errores, envío y plan elegido)
-     4. Paneles laterales: al abrirse y cerrarse
-     5. Secciones vistas, profundidad de scroll, carrusel deslizado y tiempo de carga
 
-   En la consola también puedes escribir:
-     rumboaMedicion.mapa()     → todos los elementos marcados de la página
-     rumboaMedicion.resumen()  → cuántas veces pasó cada evento en esta visita
-     rumboaMedicion.eventos    → el catálogo con la explicación de cada evento
-   ========================================================================== */
 import { ajustes, eventos, type Evento } from '../config/medicion';
 
 type Datos = Record<string, string | number>;
@@ -29,17 +12,12 @@ declare global {
   }
 }
 
-// ---------- Contexto: se calcula una vez y va en todos los eventos ----------
-
 const params = new URLSearchParams(location.search);
 
-/** Agrupa la procedencia en 4 fuentes simples, como pide el objetivo del experimento */
 const MEDIOS = ['redes', 'buscadores', 'correo'];
 const fuenteSimple = (): string => {
-  // 1.º el parámetro corto m= (redes | buscadores | correo), si viene en el enlace
   const m = (params.get('m') ?? '').toLowerCase();
   if (MEDIOS.includes(m)) return m;
-  // 2.º los UTM y la página de origen
   const medio = (params.get('utm_medium') ?? '').toLowerCase();
   const origen = (params.get('utm_source') ?? '').toLowerCase();
   const ref = document.referrer.toLowerCase();
@@ -59,7 +37,7 @@ const idGuardado = (store: Storage | undefined, clave: string): string => {
     }
     return id;
   } catch {
-    return 'sin-guardar'; // navegación privada o almacenamiento bloqueado
+    return 'sin-guardar';
   }
 };
 
@@ -74,12 +52,9 @@ const contexto = {
   utm_content: params.get('utm_content') ?? '(ninguno)',
   utm_term: params.get('utm_term') ?? '(ninguno)',
   m: params.get('m') ?? '(ninguno)',
-  // Visitante: número al azar guardado en este navegador (anónimo). Sirve para contar visitantes únicos.
   visitante: idGuardado(globalThis.localStorage, 'rumboa_visitante').slice(0, 8),
   visita: idGuardado(globalThis.sessionStorage, 'rumboa_visita').slice(0, 8),
 };
-
-// ---------- Registrar un evento ----------
 
 const conteo: Partial<Record<Evento, number>> = {};
 const estiloEvento = 'background:#142640;color:#fff;padding:2px 8px;border-radius:4px;font-weight:600';
@@ -110,13 +85,11 @@ function registrar(evento: Evento, datos: Datos = {}) {
   if (ajustes.mostrarEnConsola) {
     const destacado = evento === 'formulario_enviado' ? ' ⭐' : '';
     console.groupCollapsed(`%c📊 ${evento}${destacado}%c  ${eventos[evento]}`, estiloEvento, estiloTexto);
-    // Sin UTM, las columnas vacías no se muestran (la tabla queda corta)
     console.table(Object.fromEntries(Object.entries(registro).filter(([, v]) => v !== '(ninguno)')));
     console.groupEnd();
   }
 }
 
-/** Datos que lleva un elemento marcado */
 const datosDe = (el: Element): Datos => {
   const d: Datos = {};
   if (el.id) d.id = el.id;
@@ -129,19 +102,15 @@ const datosDe = (el: Element): Datos => {
   return d;
 };
 
-// ---------- 1. Clics en elementos marcados ----------
-
 document.addEventListener(
   'click',
   (e) => {
     const el = (e.target as Element).closest('[data-medir]');
-    if (!el || el.tagName === 'DETAILS') return; // las preguntas se miden al abrirse (abajo)
+    if (!el || el.tagName === 'DETAILS') return;
     registrar(el.getAttribute('data-medir') as Evento, datosDe(el));
   },
   true,
 );
-
-// ---------- 2. Preguntas frecuentes: solo al abrirse ----------
 
 document.addEventListener(
   'toggle',
@@ -152,14 +121,10 @@ document.addEventListener(
   true,
 );
 
-// ---------- 3. Avisos de los componentes ----------
-
 window.addEventListener('medir', (e) => {
   const { evento, ...datos } = (e as CustomEvent<{ evento: Evento } & Datos>).detail;
   if (evento in eventos) registrar(evento, datos);
 });
-
-// ---------- 4. Paneles laterales ----------
 
 const ultimoBoton = new WeakMap<HTMLDialogElement, Element>();
 
@@ -173,13 +138,10 @@ document.querySelectorAll<HTMLDialogElement>('dialog[data-drawer]').forEach((pan
     if (nombre === 'quote' && hash === '#cotizar') registrar('formulario_abierto', { ubicacion });
   });
   panel.addEventListener('close', () => {
-    // Paso visible al cerrar: muestra en qué punto se abandonó (form, plans, done)
     const paso = panel.querySelector<HTMLElement>('[data-step]:not(.hidden)')?.dataset.step ?? '-';
     registrar('panel_cerrado', { detalle: nombre, paso });
   });
 });
-
-// ---------- 5a. Secciones vistas (una vez cada una) ----------
 
 if ('IntersectionObserver' in window) {
   const vistas = new IntersectionObserver(
@@ -196,8 +158,6 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('[data-medir-seccion]').forEach((el) => vistas.observe(el));
 }
 
-// ---------- 5b. Profundidad de scroll ----------
-
 const pendientes = [...ajustes.profundidadScroll];
 const revisarScroll = () => {
   const total = document.documentElement.scrollHeight - innerHeight;
@@ -206,8 +166,6 @@ const revisarScroll = () => {
   if (!pendientes.length) removeEventListener('scroll', revisarScroll);
 };
 addEventListener('scroll', revisarScroll, { passive: true });
-
-// ---------- 5c. Carrusel deslizado con el dedo o el trackpad (las flechas ya están marcadas) ----------
 
 document.querySelectorAll<HTMLElement>('[data-carousel-track]').forEach((carrusel) => {
   let tocado = false;
@@ -220,8 +178,6 @@ document.querySelectorAll<HTMLElement>('[data-carousel-track]').forEach((carruse
   });
 });
 
-// ---------- 5d. Página vista y tiempo de carga ----------
-
 registrar('pagina_vista', { detalle: document.title });
 
 const medirCarga = () =>
@@ -231,8 +187,6 @@ const medirCarga = () =>
   }, 0);
 if (document.readyState === 'complete') medirCarga();
 else addEventListener('load', medirCarga, { once: true });
-
-// ---------- Ayudas para la consola ----------
 
 window.rumboaMedicion = {
   eventos,

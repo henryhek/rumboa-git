@@ -1,16 +1,9 @@
-/* ==========================================================================
-   Variantes del experimento (según el brief de la variante B).
-   A = contenido base de seguro-auto.ts, tal cual el Figma.
-   B = A + SOLO lo que cambia: hero, botón del banner y orden de secciones.
-   Encabezado, canales, preguntas frecuentes y pie salen iguales en las dos.
-   ========================================================================== */
+// Variantes A y B
 import * as base from './seguro-auto';
 
-/** Secciones que se pueden reordenar entre el hero y las preguntas frecuentes */
 export type SectionKey = 'asistencias' | 'routeBand' | 'beneficios' | 'appBand';
 
 export type Variant = {
-  /** Se escribe en <html data-variant="…"> para la medición */
   id: 'A' | 'B';
   hero: typeof base.hero;
   routeBand: typeof base.routeBand;
@@ -21,7 +14,6 @@ export const variantA: Variant = {
   id: 'A',
   hero: base.hero,
   routeBand: base.routeBand,
-  // Asistencias («Una ayuda extra…») y luego Beneficios («Más tranquilidad…»)
   order: ['asistencias', 'routeBand', 'beneficios', 'appBand'],
 };
 
@@ -35,9 +27,7 @@ export const variantB: Variant = {
   },
   routeBand: {
     ...base.routeBand,
-    // #planes abre el panel directo en la lista de planes (ver QuoteDrawer)
     cta: { label: 'Ver planes y precios', href: '#planes' },
   },
-  // Beneficios primero y luego Asistencias (intercambian lugar; las bandas azules no se mueven)
   order: ['beneficios', 'routeBand', 'asistencias', 'appBand'],
 };

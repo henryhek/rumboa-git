@@ -1,6 +1,4 @@
-/* Las fuentes y fotos que pide el CSS salen con ruta absoluta (url(/rumboa/assets/…)).
-   El CSS vive en la MISMA carpeta (rumboa/assets/), así que basta con "./archivo".
-   Así funciona con doble clic (html/) y dentro del tema de WordPress (wordpress/). */
+// CSS portable
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

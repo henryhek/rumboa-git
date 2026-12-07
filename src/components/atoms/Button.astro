@@ -1,13 +1,4 @@
 ---
-/* Botón único para todo el sitio.
-   Con href  → <a> (lleva a otra página o sección)
-   Sin href  → <button type="button"> (hace una acción en la página; type="submit" para enviar un formulario)
-   variant: "primary" (coral) | "outline" (contorno azul)
-   size:    "md" (56 px) | "sm" (44 px, header)
-   full:    ocupa todo el ancho (por defecto: solo en móvil el primary md)
-   Acepta atributos extra, p. ej. {...reveal('fade-up', 2)} o data-*
-   Uso:  <Button href="#cotizar">Cotizar mi seguro</Button>
-         <Button variant="outline" full>Abrir chat</Button> */
 import type { HTMLAttributes } from 'astro/types';
 
 type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
@@ -18,8 +9,6 @@ type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
 };
 const { href, variant = 'primary', size = 'md', full, class: className, ...rest } = Astro.props as Props;
 
-/* En reposo cada botón se ve tal cual el Figma. Al pasar el mouse (fill-corner) una versión
-   más oscura de SU MISMO color crece desde la esquina inferior izquierda ([--fill:…]). */
 const base =
   'fill-corner focus-ring inline-flex items-center justify-center gap-2 rounded-full font-bold leading-none no-underline cursor-pointer disabled:cursor-default disabled:opacity-50';
 
@@ -33,11 +22,12 @@ const sizes = {
   sm: 'min-h-11 px-5 text-sm',
 };
 
-// full={true} → siempre ancho completo · full={false} → nunca · sin full → primary md a ancho completo solo en móvil
 const autoWidth = variant === 'primary' && size === 'md' ? 'max-sm:w-full' : '';
 const width = full === undefined ? autoWidth : full ? 'w-full' : '';
 const classes = [base, variants[variant], sizes[size], width, className];
 ---
+{/* Inicio Button · átomo */}
 {href
   ? <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}><slot /></a>
   : <button type={(rest as HTMLAttributes<'button'>).type ?? 'button'} class:list={classes} {...(rest as HTMLAttributes<'button'>)}><slot /></button>}
+{/* Fin Button */}

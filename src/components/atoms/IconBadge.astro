@@ -1,11 +1,4 @@
 ---
-/* Ícono dentro de un fondo suave.
-   shape: "circle" (contacto, flecha del FAQ) | "square" (beneficios)
-   size:  "md" (44 px, ícono 24) | "sm" (36 px, ícono 18)  · por defecto: circle md, square sm
-   Colores del Figma: fondo surface/icon (#EDF2FA) e ícono icon/default (#365C91).
-   Dentro de un padre con clase "group", el fondo se rellena de coral desde la esquina al pasar el mouse.
-   Uso:  <IconBadge name="phone" />
-         <IconBadge name="chevron-down" size="sm" class="group-open:rotate-180" /> */
 import Icon from './Icon.astro';
 import type { IconName } from './icons';
 
@@ -23,6 +16,8 @@ const sizes = {
 };
 const shapes = { circle: 'rounded-full', square: 'rounded-lg' };
 ---
+{/* Inicio IconBadge · átomo */}
 <span class:list={['fill-corner fill-on-group grid shrink-0 place-items-center bg-chip text-icon [--fill:var(--color-coral)]', sizes[size].box, shapes[shape], className]}>
   <Icon name={name} class={sizes[size].icon} />
 </span>
+{/* Fin IconBadge */}

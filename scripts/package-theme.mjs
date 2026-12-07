@@ -1,8 +1,5 @@
-/* Empaqueta wordpress/ como un TEMA HIJO instalable (.zip) para subirlo desde
-   Apariencia → Temas → Añadir nuevo → Subir tema.
+// Tema WordPress (zip)
 
-   Se ejecuta solo con `npm run build`. El tema padre sale de package.json → config.wpParentTheme.
-   Para otro tema padre sin tocar package.json:  npm run theme -- hello-elementor */
 import { writeFileSync, rmSync, cpSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -42,10 +39,7 @@ Text Domain: rumboa-child
 `);
 
 writeFileSync(join(dir, 'functions.php'), `<?php
-/**
- * Tema hijo Rumboa.
- * En las demás páginas se carga el estilo del tema padre, así el sitio se ve como siempre.
- */
+// Tema hijo Rumboa
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

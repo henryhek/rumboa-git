@@ -1,17 +1,4 @@
 ---
-/* Panel lateral genérico: la carcasa de TODOS los paneles (cotizar, app, portal).
-   - Fijo a la derecha, alto completo. En móvil ocupa todo el ancho; desde 640 px mide 480 px.
-   - Entra deslizándose desde la derecha ("drawer" en src/config/animations.ts).
-   - <dialog> nativo: atrapa el foco, cierra con Esc, bloquea la página de fondo y devuelve
-     el foco al botón que lo abrió.
-   - Se abre con cualquier enlace cuyo href esté en `opens` (p. ej. "#app") o con
-     data-drawer-open="<name>". Sin JavaScript, esos enlaces se comportan como anclas normales.
-   - Se cierra con la X, con cualquier elemento data-drawer-close o con clic en el fondo oscuro.
-   - Al abrirse lanza el evento "drawer:open" en el <dialog> (detail: { hash, trigger }),
-     para que el contenido reaccione (QuoteDrawer lo usa para abrir directo en los planes).
-   Props: name, opens ("#app" o "#cotizar,#planes"), title, text (opcional, en el encabezado)
-   Slot: el contenido del panel (debajo del encabezado). Debe ocupar el alto con flex-1.
-   Uso:  <Drawer name="app" opens="#app" title="App Rumboa" text="…">…</Drawer> */
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
 import IconButton from '../atoms/IconButton.astro';
@@ -25,6 +12,7 @@ interface Props {
 const { name, opens, title, text } = Astro.props;
 const titleId = `${name}-drawer-title`;
 ---
+{/* Inicio Drawer · organismo */}
 <dialog
   class="drawer fixed inset-y-0 right-0 left-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-white p-0 text-body shadow-[-24px_0_60px_-30px_rgb(24_39_62/0.5)] backdrop:bg-navy/60 sm:left-auto sm:max-w-drawer"
   aria-labelledby={titleId}
@@ -32,8 +20,6 @@ const titleId = `${name}-drawer-title`;
   data-opens={opens}
 >
   <div class="flex h-full flex-col">
-    {/* Encabezado fijo */}
-    {/* Título y X en la misma fila; el texto baja y usa todo el ancho (en móvil no queda apretado junto a la X) */}
     <header class="grid grid-cols-[1fr_auto] items-center gap-x-4 border-b border-line px-6 pt-4 pb-4 md:px-10 md:pt-8 md:pb-5">
       <Heading id={titleId} as="h2" size="md">{title}</Heading>
       <IconButton icon="x" label="Cerrar panel" variant="chip" data-drawer-close />
@@ -44,7 +30,6 @@ const titleId = `${name}-drawer-title`;
 </dialog>
 
 <script>
-  // Un solo script para todos los paneles de la página
   const drawers = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-drawer]')];
 
   const findDrawer = (trigger: Element) => {
@@ -71,3 +56,4 @@ const titleId = `${name}-drawer-title`;
     });
   });
 </script>
+{/* Fin Drawer */}
