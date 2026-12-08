@@ -21,6 +21,6 @@ const { title, text, cta, image } = Astro.props;
     <Text size="lead" tone="light" class="my-6 max-w-[640px]">{text}</Text>
     <Button href={cta.href} {...medir('clic_cotizar', { ubicacion: 'hero', id: 'boton-cotizar-hero' })}>{cta.label}</Button>
   </div>
-  <Media image={image} rounded={false} priority sizes="(min-width: 1024px) 45vw, 100vw" class="min-h-[260px] max-lg:order-first lg:min-h-0" />
+  <Media image={image} rounded={false} priority class="min-h-[260px] max-lg:order-first lg:min-h-0" />
 </section>
 {/* Fin Hero */}

@@ -23,7 +23,7 @@ const { name, opens, title, text, image, listTitle, features, actions, note } = 
 {/* Inicio InfoDrawer · organismo */}
 <Drawer name={name} opens={opens} title={title} text={text}>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-6 md:px-10 md:py-8">
-    {image && <Media image={image} aspect="aspect-[3/2]" sizes="(min-width: 640px) 400px, 100vw" class="mb-8 shrink-0" />}
+    {image && <Media image={image} aspect="aspect-[3/2]" class="mb-8 shrink-0" />}
     <Text size="eyebrow" tone="ink">{listTitle}</Text>
     <ul class="mt-4 flex flex-col gap-3">
       {features.map((f) => (

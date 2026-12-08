@@ -30,7 +30,7 @@ const headingId = Astro.props.headingId ?? `${id ?? slug(title)}-title`;
     <SectionHeader id={headingId} title={title} size={titleSize} tone="light" text={text}>
       <Button href={cta.href} class="mt-8" {...(evento ? medir(evento, { ubicacion, id: `boton-${ubicacion}` }) : {})}>{cta.label}</Button>
     </SectionHeader>
-    <Media image={image} aspect={aspect} class="max-lg:order-first" sizes="(min-width: 1280px) 632px, (min-width: 1024px) 50vw, 100vw" {...reveal('fade-right', 1)} />
+    <Media image={image} aspect={aspect} class="max-lg:order-first" {...reveal('fade-right', 1)} />
   </div>
   <slot />
 </Section>

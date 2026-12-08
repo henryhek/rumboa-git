@@ -15,7 +15,7 @@ const { title, text, image, revealStep } = Astro.props;
 ---
 {/* Inicio ServiceCard · molécula */}
 <Card pad="sm" revealStep={revealStep} class="snap-start">
-  <Media image={image} aspect="aspect-[363/296]" sizes="(min-width: 1280px) 363px, (min-width: 768px) 44vw, 80vw" />
+  <Media image={image} aspect="aspect-[363/296]" />
   <Heading size="card" class="mt-4">{title}</Heading>
   <Text size="sm" class="mt-2">{text}</Text>
 </Card>

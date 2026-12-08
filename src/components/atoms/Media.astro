@@ -1,19 +1,18 @@
 ---
-import { Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Photo } from '../../data/seguro-auto';
 
 interface Props {
   image: Photo;
   aspect?: string;
-  sizes?: string;
   rounded?: boolean;
   priority?: boolean;
   class?: string;
   imgClass?: string;
   [attr: string]: unknown;
 }
-const { image, aspect, sizes = '100vw', rounded = true, priority = false, class: className, imgClass, ...rest } = Astro.props;
+const { image, aspect, rounded = true, priority = false, class: className, imgClass, ...rest } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/img/*.{jpg,jpeg,png}', { eager: true });
 const name = image.src.split('/').pop();
@@ -22,13 +21,10 @@ if (!file) throw new Error(`No existe la foto src/assets/img/${name}`);
 ---
 {/* Inicio Media · átomo */}
 <div class:list={['relative overflow-hidden bg-placeholder', rounded && 'rounded-media', aspect, className]} {...rest}>
-  <Picture
+  <Image
     src={file}
     alt={image.alt}
-    formats={['webp']}
-    fallbackFormat="jpg"
-    widths={[480, 800, 1200, file.width].filter((w, i, all) => w <= file.width && all.indexOf(w) === i)}
-    sizes={sizes}
+    format="webp"
     quality={75}
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : undefined}
